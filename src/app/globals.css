@@ -130,8 +130,69 @@
   }
   body {
     @apply bg-background text-foreground;
+    caret-color: var(--color-ink);
   }
   html {
     @apply font-sans;
+  }
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-surface);
+  }
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer utilities {
+  @keyframes landing-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes landing-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Poster entrance, done in CSS so the hero paints before hydration. */
+  .landing-rise {
+    animation: landing-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* One tube draw: the red thread runs from needle hub to bag. */
+  .landing-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: landing-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-rise,
+    .landing-draw {
+      animation: none;
+    }
+    .landing-rise {
+      opacity: 1;
+      transform: none;
+    }
+    .landing-draw {
+      stroke-dashoffset: 0;
+    }
   }
 }
