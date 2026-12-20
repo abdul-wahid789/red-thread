@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { PressFeedback } from "@/components/motion/PressFeedback";
 import { HERO_FACTS } from "./content";
 import { HeroIllustration } from "./HeroIllustration";
 import { container, primaryCta, textLink } from "./styles";
@@ -35,10 +36,12 @@ export function Hero() {
               thread at a time.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href="/register" className={primaryCta}>
-                Join as a donor
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
+              <PressFeedback>
+                <Link href="/register" className={primaryCta}>
+                  Join as a donor
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </PressFeedback>
               <Link href="/search" className={textLink}>
                 Search donors
                 <ArrowRight aria-hidden="true" className="size-4" />
@@ -52,7 +55,7 @@ export function Hero() {
             </div>
 
             {/* Taped sample slip — synthetic, labelled */}
-            <figure
+            {/* <figure
               style={rise(180)}
               className="landing-rise absolute bottom-[7%] left-0 flex -rotate-3 flex-col gap-0.5 rounded-md border border-line bg-paper px-3.5 py-2.5 sm:bottom-[9%] sm:px-4 sm:py-3"
             >
@@ -65,7 +68,7 @@ export function Hero() {
               <span className="font-mono text-[11px] leading-4 text-ink-muted sm:text-xs">
                 Today · 10:30 AM
               </span>
-            </figure>
+            </figure> */}
           </div>
         </div>
 

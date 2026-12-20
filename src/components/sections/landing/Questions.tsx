@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 
+import { Reveal } from "@/components/motion/Reveal";
 import { DONATION_FAQS } from "./content";
 import { container, sectionLead, sectionTitle } from "./styles";
 
@@ -17,7 +18,7 @@ export function Questions() {
     >
       <div className={`${container} py-16 lg:py-20`}>
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
+          <Reveal className="lg:col-span-4">
             <h2 id="questions-heading" className={sectionTitle}>
               Donation questions
             </h2>
@@ -30,9 +31,9 @@ export function Questions() {
               own health, consult a healthcare professional. In an emergency,
               call 999.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-8">
+          <Reveal className="lg:col-span-8" delay={0.08}>
             <div className="border-t border-line">
               {DONATION_FAQS.map((faq) => (
                 <details key={faq.question} className="group border-b border-line">
@@ -49,7 +50,7 @@ export function Questions() {
                 </details>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

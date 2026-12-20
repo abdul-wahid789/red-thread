@@ -1,5 +1,7 @@
 import { Check } from "lucide-react";
 
+import { Reveal } from "@/components/motion/Reveal";
+import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 import { PLEDGE_CHECKS } from "./content";
 import { Compatibility } from "./Compatibility";
 import { container, metaTag, sectionLead, sectionTitle } from "./styles";
@@ -18,18 +20,22 @@ export function Eligibility() {
       <div className={`${container} py-16 lg:py-24`}>
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <h2 id="eligibility-heading" className={sectionTitle}>
-              Can I give today?
-            </h2>
-            <p className={`${sectionLead} mt-4 max-w-[27rem]`}>
-              RedThread checks three things the moment you pledge. The donation
-              centre&apos;s medical team makes the final call — we never promise
-              a match the rules don&apos;t allow.
-            </p>
-            <Compatibility />
+            <Reveal>
+              <h2 id="eligibility-heading" className={sectionTitle}>
+                Can I give today?
+              </h2>
+              <p className={`${sectionLead} mt-4 max-w-[27rem]`}>
+                RedThread checks three things the moment you pledge. The donation
+                centre&apos;s medical team makes the final call — we never promise
+                a match the rules don&apos;t allow.
+              </p>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <Compatibility />
+            </Reveal>
           </div>
 
-          <div className="lg:col-span-7">
+          <Reveal className="lg:col-span-7" delay={0.12}>
             <div className="overflow-hidden rounded-xl border border-line bg-paper">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-4 sm:px-6">
                 <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
@@ -38,10 +44,11 @@ export function Eligibility() {
                 <span className={metaTag}>Checked by RedThread</span>
               </div>
 
-              <ul>
+              <StaggerGroup as="ul" delay={0.16}>
                 {PLEDGE_CHECKS.map((check) => (
-                  <li
+                  <StaggerItem
                     key={check.meta}
+                    as="li"
                     className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-5 py-5 sm:gap-4 sm:px-6"
                   >
                     <span
@@ -56,9 +63,9 @@ export function Eligibility() {
                     <span className="font-mono text-[11px] whitespace-nowrap text-ink-muted sm:text-xs">
                       {check.meta}
                     </span>
-                  </li>
+                  </StaggerItem>
                 ))}
-              </ul>
+              </StaggerGroup>
 
               <p className="bg-surface px-5 py-4 text-[13px] leading-relaxed text-ink-muted sm:px-6">
                 Eligibility is the one promise we don&apos;t stretch: whole-blood
@@ -67,7 +74,7 @@ export function Eligibility() {
                 medical team makes the final call.
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

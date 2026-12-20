@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion/Reveal";
 import { FOOTER_COLUMNS } from "./content";
 import { container } from "./styles";
 
@@ -14,7 +15,7 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
       <div className={container}>
-        <div className="grid gap-10 py-14 lg:grid-cols-12 lg:gap-8 lg:py-16">
+        <Reveal className="grid gap-10 py-14 lg:grid-cols-12 lg:gap-8 lg:py-16">
           <div className="lg:col-span-5">
             <Link
               href="/"
@@ -75,7 +76,7 @@ export function Footer() {
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
 
         <div className="flex flex-col gap-1.5 border-t border-white/10 py-5 text-xs leading-relaxed text-white/55 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <span>© 2026 RedThread. Built for donors across Bangladesh.</span>

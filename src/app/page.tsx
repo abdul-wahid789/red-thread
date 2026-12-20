@@ -1,3 +1,4 @@
+import { ThreadProgress } from "@/components/motion/ThreadProgress";
 import { Contact } from "@/components/sections/landing/Contact";
 import { Eligibility } from "@/components/sections/landing/Eligibility";
 import { Footer } from "@/components/sections/landing/Footer";
@@ -9,6 +10,7 @@ import { Steps } from "@/components/sections/landing/Steps";
 export default function Home() {
   return (
     <>
+      <ThreadProgress />
       <main
         id="main-content"
         className="flex flex-1 flex-col bg-surface text-ink"

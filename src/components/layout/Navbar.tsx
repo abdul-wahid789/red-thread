@@ -10,7 +10,7 @@ import {
   useReducedMotion,
   useScroll,
   type Variants,
-} from "framer-motion";
+} from "motion/react";
 import {
   ArrowRight,
   LayoutDashboard,
@@ -20,6 +20,12 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PressFeedback } from "@/components/motion/PressFeedback";
+import {
+  DURATION,
+  EASE_OUT,
+  SPRINGS,
+} from "@/components/motion/motion.tokens";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,7 +78,6 @@ const NAV_LINKS: readonly NavLink[] = [
 
 const SCROLL_THRESHOLD = 8;
 const ACTIVE_INDICATOR_ID = "nav-active-thread";
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const drawerListVariants: Variants = {
   hidden: {},
@@ -81,7 +86,11 @@ const drawerListVariants: Variants = {
 
 const drawerItemVariants: Variants = {
   hidden: { opacity: 0, x: 12 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.2, ease: EASE_OUT } },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: DURATION.fast, ease: EASE_OUT },
+  },
 };
 
 function isActivePath(pathname: string | null, link: NavLink) {
@@ -300,14 +309,7 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
                           layoutId={ACTIVE_INDICATOR_ID}
                           className="absolute inset-x-3.5 bottom-0 h-[2px] rounded-full bg-ink"
                           transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : {
-                                  type: "spring",
-                                  stiffness: 480,
-                                  damping: 38,
-                                  mass: 0.7,
-                                }
+                            reduceMotion ? { duration: 0 } : SPRINGS.indicator
                           }
                         />
                       ) : null}
@@ -327,10 +329,12 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
               Sign in
             </Link>
           )}
-          <Link href={primaryCta.href} className={cn(primaryCtaClass, "ml-1")}>
-            {primaryCta.label}
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          <PressFeedback className="ml-1">
+            <Link href={primaryCta.href} className={primaryCtaClass}>
+              {primaryCta.label}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </PressFeedback>
         </div>
 
         <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
