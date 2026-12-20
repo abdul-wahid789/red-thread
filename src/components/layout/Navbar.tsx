@@ -11,28 +11,18 @@ import {
   useScroll,
   type Variants,
 } from "motion/react";
-import {
-  ArrowRight,
-  LayoutDashboard,
-  LogOut,
-  Menu as MenuIcon,
-  X,
-} from "lucide-react";
+import { ArrowRight, Menu as MenuIcon, X } from "lucide-react";
 
+import { UserNameDisplay } from "@/components/auth/UserNameDisplay";
+import type { NavbarAuthState } from "@/components/auth/navbar-auth.types";
 import { cn } from "@/lib/utils";
+import { authClient, useSession } from "@/lib/auth-client";
 import { PressFeedback } from "@/components/motion/PressFeedback";
 import {
   DURATION,
   EASE_OUT,
   SPRINGS,
 } from "@/components/motion/motion.tokens";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Sheet,
   SheetClose,
@@ -42,19 +32,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
-export type NavbarUser = {
-  name: string;
-  email?: string | null;
-  role?: "donor" | "volunteer" | "admin";
-};
-
-export type NavbarProps = {
-  /** Auth slot: omit or pass `null` for signed-out visitors. */
-  user?: NavbarUser | null;
-  /** Auth slot: wire to the session client's sign-out call. */
-  onSignOut?: () => void | Promise<void>;
-};
 
 type NavLink = {
   label: string;
@@ -137,8 +114,8 @@ const drawerSecondaryClass = cn(
   focusRingInk
 );
 
-const menuItemClass =
-  "flex cursor-default items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-ink outline-none select-none focus:bg-ink/5 focus:text-ink data-highlighted:bg-ink/5";
+const statusPillClass =
+  "inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 text-xs leading-none font-medium text-ink-muted";
 
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -194,68 +171,34 @@ function BrandLockup({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function UserMenu({
-  user,
-  onSignOut,
+function AuthStatus({
+  signedIn,
+  className,
 }: {
-  user: NavbarUser;
-  onSignOut?: () => void | Promise<void>;
+  signedIn: boolean;
+  className?: string;
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Account menu for ${user.name}`}
-        className={cn("inline-flex size-10 items-center justify-center rounded-full", focusRingInk)}
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex size-9 items-center justify-center rounded-full border border-line bg-paper text-xs font-semibold tracking-[0.02em] text-ink"
-        >
-          {getInitials(user.name)}
-        </span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={10}
-        className="w-60 rounded-xl border border-line bg-paper p-1.5 text-ink shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)] ring-0 motion-reduce:animate-none"
-      >
-        <div className="px-2.5 pt-1.5 pb-2">
-          <p className="truncate text-sm font-medium text-ink">{user.name}</p>
-          {user.email ? (
-            <p className="truncate text-xs font-normal text-ink-muted">
-              {user.email}
-            </p>
-          ) : null}
-        </div>
-        <DropdownMenuSeparator className="my-1 h-px bg-line" />
-        <DropdownMenuItem
-          render={<Link href="/dashboard" />}
-          className={menuItemClass}
-        >
-          <LayoutDashboard aria-hidden="true" className="size-4 text-ink-muted" />
-          Dashboard
-        </DropdownMenuItem>
-        {onSignOut ? (
-          <>
-            <DropdownMenuSeparator className="my-1 h-px bg-line" />
-            <DropdownMenuItem
-              className={menuItemClass}
-              onClick={() => void onSignOut()}
-            >
-              <LogOut aria-hidden="true" className="size-4 text-ink-muted" />
-              Sign out
-            </DropdownMenuItem>
-          </>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <span className={cn(statusPillClass, className)}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-1.5 rounded-full",
+          signedIn
+            ? "bg-ink"
+            : "border border-ink-muted/60 bg-transparent"
+        )}
+      />
+      {signedIn ? "Signed in" : "Guest"}
+    </span>
   );
 }
 
-export function Navbar({ user = null, onSignOut }: NavbarProps) {
+export function Navbar() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
+  const { data: session, isPending } = useSession();
 
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -267,9 +210,28 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
 
   const closeDrawer = () => setDrawerOpen(false);
 
+  const sessionUser = !isPending ? session?.user : null;
+  const authState: NavbarAuthState = sessionUser
+    ? {
+        status: "authenticated",
+        user: {
+          name: sessionUser.name,
+          email: sessionUser.email,
+          role: sessionUser.role === "admin" ? "admin" : "user",
+        },
+      }
+    : { status: "guest", user: null };
+  const user = authState.user;
+  const signedIn = authState.status === "authenticated";
+
+  const handleSignOut = async () => {
+    closeDrawer();
+    await authClient.signOut();
+  };
+
   const primaryCta = user
     ? { href: "/dashboard/create-donation-request", label: "Request blood" }
-    : { href: "/register", label: "Join as a donor" };
+    : { href: "/sign-up", label: "Join as a donor" };
 
   const initials = user ? getInitials(user.name) : "";
 
@@ -322,10 +284,23 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
         </nav>
 
         <div className="hidden items-center gap-1.5 lg:flex">
+          <AuthStatus signedIn={signedIn} className="mr-1" />
           {user ? (
-            <UserMenu user={user} onSignOut={onSignOut} />
+            <>
+              <UserNameDisplay
+                name={user.name}
+                className="hidden max-w-32 px-1 xl:block"
+              />
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className={ghostActionClass}
+              >
+                Sign out
+              </button>
+            </>
           ) : (
-            <Link href="/login" className={ghostActionClass}>
+            <Link href="/sign-in" className={ghostActionClass}>
               Sign in
             </Link>
           )}
@@ -336,6 +311,8 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
             </Link>
           </PressFeedback>
         </div>
+
+        <AuthStatus signedIn={signedIn} className="ml-auto lg:hidden" />
 
         <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
           <SheetTrigger
@@ -421,26 +398,33 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
                 variants={drawerItemVariants}
                 className="mt-auto space-y-3 pt-8"
               >
-                {user ? (
-                  <div className="flex items-center gap-3 px-1 pb-1">
+                <div className="flex items-center gap-3 px-1 pb-1">
+                  {user ? (
                     <span
                       aria-hidden="true"
                       className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-xs font-semibold tracking-[0.02em] text-ink"
                     >
                       {initials}
                     </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">
-                        {user.name}
+                  ) : null}
+                  <div className="min-w-0">
+                    <UserNameDisplay
+                      name={user?.name}
+                      className={user ? undefined : "text-ink-muted"}
+                    />
+                    {user ? (
+                      <p className="truncate text-xs text-ink-muted">
+                        {user.email}
                       </p>
-                      {user.email ? (
-                        <p className="truncate text-xs text-ink-muted">
-                          {user.email}
-                        </p>
-                      ) : null}
-                    </div>
+                    ) : null}
                   </div>
-                ) : null}
+                  {user ? (
+                    <AuthStatus
+                      signedIn={signedIn}
+                      className="ml-auto shrink-0"
+                    />
+                  ) : null}
+                </div>
 
                 <Link
                   href={primaryCta.href}
@@ -460,22 +444,17 @@ export function Navbar({ user = null, onSignOut }: NavbarProps) {
                     >
                       Dashboard
                     </Link>
-                    {onSignOut ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeDrawer();
-                          void onSignOut();
-                        }}
-                        className={drawerSecondaryClass}
-                      >
-                        Sign out
-                      </button>
-                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      className={drawerSecondaryClass}
+                    >
+                      Sign out
+                    </button>
                   </>
                 ) : (
                   <Link
-                    href="/login"
+                    href="/sign-in"
                     onClick={closeDrawer}
                     className={drawerSecondaryClass}
                   >

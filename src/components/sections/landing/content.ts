@@ -116,7 +116,7 @@ export const FOOTER_COLUMNS = [
   {
     heading: "Donate",
     links: [
-      { label: "Join as a donor", href: "/register" },
+      { label: "Join as a donor", href: "/sign-up" },
       { label: "Find donors", href: "/search" },
       { label: "Pending requests", href: "/blood-requests" },
     ],
@@ -124,8 +124,8 @@ export const FOOTER_COLUMNS = [
   {
     heading: "Account",
     links: [
-      { label: "Sign in", href: "/login" },
-      { label: "Create an account", href: "/register" },
+      { label: "Sign in", href: "/sign-in" },
+      { label: "Create an account", href: "/sign-up" },
       { label: "Donation questions", href: "/#questions" },
     ],
   },

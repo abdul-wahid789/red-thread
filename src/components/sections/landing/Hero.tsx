@@ -11,7 +11,7 @@ const rise = (delayMs: number) => ({ animationDelay: `${delayMs}ms` });
 
 /**
  * Landing banner: a typographic poster with the clinic line illustration.
- * Primary CTA → /register, secondary link → /search (FR-P2).
+ * Primary CTA → /sign-up, secondary link → /search (FR-P2).
  */
 export function Hero() {
   return (
@@ -37,7 +37,7 @@ export function Hero() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
               <PressFeedback>
-                <Link href="/register" className={primaryCta}>
+                <Link href="/sign-up" className={primaryCta}>
                   Join as a donor
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
