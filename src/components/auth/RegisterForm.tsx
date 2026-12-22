@@ -3,35 +3,37 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { districts, getUpazilasByDistrict } from "@/lib/geo/bangladesh";
 import { AvatarUpload } from "./AvatarUpload";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
-
-const districtUpazilas: Record<string, string[]> = {
-  Dhaka: ["Dhanmondi", "Gulshan", "Mirpur", "Mohammadpur", "Uttara"],
-  Chattogram: ["Agrabad", "Halishahar", "Mirsharai", "Panchlaish", "Sitakunda"],
-  Sylhet: ["Beanibazar", "Bishwanath", "Golapganj", "Kotwali", "Zaintapur"],
-  Rajshahi: ["Bagha", "Boalia", "Charghat", "Godagari", "Paba"],
-  Khulna: ["Batiaghata", "Daulatpur", "Dumuria", "Khalishpur", "Sonadanga"],
-};
-
-const districts = Object.keys(districtUpazilas);
 
 const fieldClass =
   "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:border-ink focus:bg-paper focus:outline-none focus:ring-2 focus:ring-ink/10";
 
 export function RegisterForm() {
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [bloodGroup, setBloodGroup] = useState("");
   const [district, setDistrict] = useState(districts[0]);
-  const [upazila, setUpazila] = useState(districtUpazilas[districts[0]][0]);
+  const [upazila, setUpazila] = useState(
+    () => getUpazilasByDistrict(districts[0])[0] ?? ""
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const upazilas = districtUpazilas[district] ?? [];
+  const upazilas = getUpazilasByDistrict(district);
 
-  const handleDistrictChange = (nextDistrict: string) => {
+  const handleDistrictChange = (nextDistrict: string | null) => {
+    if (!nextDistrict) return;
     setDistrict(nextDistrict);
-    setUpazila(districtUpazilas[nextDistrict]?.[0] ?? "");
+    setUpazila(getUpazilasByDistrict(nextDistrict)[0] ?? "");
   };
 
   return (
@@ -71,16 +73,21 @@ export function RegisterForm() {
             <label htmlFor="reg-blood" className="text-xs font-medium text-ink">
               Blood Group
             </label>
-            <select id="reg-blood" defaultValue="" required className={fieldClass}>
-              <option value="" disabled>
-                Select group
-              </option>
-              {bloodGroups.map((group) => (
-                <option key={group} value={group}>
-                  {group}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={bloodGroup}
+              onValueChange={(val) => setBloodGroup(val ?? "")}
+            >
+              <SelectTrigger id="reg-blood">
+                <SelectValue placeholder="Select group" />
+              </SelectTrigger>
+              <SelectContent>
+                {bloodGroups.map((group) => (
+                  <SelectItem key={group} value={group}>
+                    {group}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -107,18 +114,18 @@ export function RegisterForm() {
             >
               District
             </label>
-            <select
-              id="reg-district"
-              value={district}
-              onChange={(e) => handleDistrictChange(e.target.value)}
-              className={fieldClass}
-            >
-              {districts.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+            <Select value={district} onValueChange={handleDistrictChange}>
+              <SelectTrigger id="reg-district">
+                <SelectValue placeholder="Select district" />
+              </SelectTrigger>
+              <SelectContent>
+                {districts.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {item}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -128,18 +135,21 @@ export function RegisterForm() {
             >
               Upazila
             </label>
-            <select
-              id="reg-upazila"
+            <Select
               value={upazila}
-              onChange={(e) => setUpazila(e.target.value)}
-              className={fieldClass}
+              onValueChange={(val) => val && setUpazila(val)}
             >
-              {upazilas.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="reg-upazila">
+                <SelectValue placeholder="Select upazila" />
+              </SelectTrigger>
+              <SelectContent>
+                {upazilas.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {item}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
