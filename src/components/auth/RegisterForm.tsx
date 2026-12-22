@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff, Upload } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { AvatarUpload } from "./AvatarUpload";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
@@ -20,9 +21,9 @@ const fieldClass =
   "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:border-ink focus:bg-paper focus:outline-none focus:ring-2 focus:ring-ink/10";
 
 export function RegisterForm() {
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [district, setDistrict] = useState(districts[0]);
   const [upazila, setUpazila] = useState(districtUpazilas[districts[0]][0]);
-  const [avatarName, setAvatarName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -49,58 +50,21 @@ export function RegisterForm() {
       </div>
 
       <div className="flex flex-col gap-3.5">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-name" className="text-xs font-medium text-ink">
-            Full Name
-          </label>
-          <input
-            id="reg-name"
-            type="text"
-            autoComplete="name"
-            placeholder="Farhana Rahman"
-            required
-            className={fieldClass}
-          />
-        </div>
+        <AvatarUpload value={avatarUrl} onChange={setAvatarUrl} />
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-email" className="text-xs font-medium text-ink">
-            Email Address
-          </label>
-          <input
-            id="reg-email"
-            type="email"
-            autoComplete="email"
-            placeholder="farhana@redthread.org"
-            required
-            className={fieldClass}
-          />
-        </div>
-
-        {/* Avatar & Blood Group */}
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="reg-avatar" className="text-xs font-medium text-ink">
-              Avatar Photo
+            <label htmlFor="reg-name" className="text-xs font-medium text-ink">
+              Full Name
             </label>
-            <label
-              htmlFor="reg-avatar"
-              className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-dashed border-line bg-surface px-3 text-xs text-ink-muted transition-colors hover:border-ink hover:text-ink"
-            >
-              <Upload className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {avatarName || "Choose image..."}
-              </span>
-              <input
-                id="reg-avatar"
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(e) =>
-                  setAvatarName(e.target.files?.[0]?.name ?? "")
-                }
-              />
-            </label>
+            <input
+              id="reg-name"
+              type="text"
+              autoComplete="name"
+              placeholder="Farhana Rahman"
+              required
+              className={fieldClass}
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -118,6 +82,20 @@ export function RegisterForm() {
               ))}
             </select>
           </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="reg-email" className="text-xs font-medium text-ink">
+            Email Address
+          </label>
+          <input
+            id="reg-email"
+            type="email"
+            autoComplete="email"
+            placeholder="farhana@redthread.org"
+            required
+            className={fieldClass}
+          />
         </div>
 
         {/* District & Upazila */}
