@@ -3,15 +3,24 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, LayoutDashboard, Loader2, LogOut, Menu, X } from "lucide-react";
+import { UserAvatar, UserMenu } from "@/components/layout/UserMenu";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { notify } from "@/components/toast";
+import { signOut, useSession } from "@/lib/auth-client";
 
-const navLinks = [
-  { label: "Demand", href: "#demand" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Roles", href: "#roles" },
-  { label: "Eligibility", href: "#eligibility" },
+const publicLinks = [
+  { label: "Donation Requests", href: "/blood-requests" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Eligibility", href: "/#eligibility" },
+];
+
+const authLinks = [
+  { label: "Donation Requests", href: "/blood-requests" },
+  { label: "Funding", href: "/funding" },
+  { label: "Search Donors", href: "/search" },
 ];
 
 function BrandLockup() {
@@ -36,8 +45,13 @@ function BrandLockup() {
 }
 
 export function Navbar() {
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const user = session?.user;
+  const navLinks = user ? authLinks : publicLinks;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -45,6 +59,14 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const handleMobileSignOut = async () => {
+    await signOut();
+    setMenuOpen(false);
+    notify.success("You have been signed out.");
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
@@ -74,32 +96,48 @@ export function Navbar() {
             className="hidden items-center gap-1 lg:flex"
           >
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="inline-flex h-10 items-center whitespace-nowrap rounded-md px-3.5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <Link
-              href="/login"
-              className="hidden h-10 items-center whitespace-nowrap rounded-md px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              className="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-thread px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-on-thread transition-colors duration-150 ease-out hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
-            >
-              Offer Blood
-              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </Link>
+
+            {isPending ? (
+              <div
+                role="status"
+                aria-label="Loading user session"
+                className="hidden h-10 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-xs font-medium text-ink-muted sm:inline-flex"
+              >
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                <span>Loading...</span>
+              </div>
+            ) : user ? (
+              <UserMenu user={user} />
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden h-10 items-center whitespace-nowrap rounded-md px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  className="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-thread px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-on-thread transition-colors duration-150 ease-out hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
+                >
+                  Offer Blood
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </>
+            )}
 
             {/* Mobile menu trigger */}
             <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
@@ -124,12 +162,34 @@ export function Navbar() {
                     </Dialog.Close>
                   </div>
 
+                  {isPending ? (
+                    <div
+                      role="status"
+                      className="flex items-center gap-3 border-b border-line bg-paper px-5 py-4 text-xs font-medium text-ink-muted"
+                    >
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      <span>Checking session...</span>
+                    </div>
+                  ) : user && (
+                    <div className="flex items-center gap-3 border-b border-line bg-paper px-5 py-4">
+                      <UserAvatar user={user} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-ink-muted">
+                          {user.email}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   <nav
                     aria-label="Mobile navigation"
                     className="flex-1 overflow-y-auto"
                   >
                     {navLinks.map((link) => (
-                      <a
+                      <Link
                         key={link.href}
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
@@ -137,26 +197,54 @@ export function Navbar() {
                       >
                         {link.label}
                         <ArrowRight className="size-4" aria-hidden="true" />
-                      </a>
+                      </Link>
                     ))}
                   </nav>
 
                   <div className="flex flex-col gap-3 border-t border-line p-5">
-                    <Link
-                      href="/register"
-                      onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-on-thread transition-colors duration-150 ease-out hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
-                    >
-                      Offer Blood
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      href="/login"
-                      onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-md border border-line bg-paper px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink transition-colors duration-150 ease-out hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
-                    >
-                      Sign in
-                    </Link>
+                    {isPending ? (
+                      <div className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-5 text-sm font-medium text-ink-muted">
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                        Checking session...
+                      </div>
+                    ) : user ? (
+                      <>
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setMenuOpen(false)}
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep"
+                        >
+                          <LayoutDashboard className="size-4" aria-hidden="true" />
+                          Dashboard
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={handleMobileSignOut}
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-5 text-sm font-medium text-thread transition-colors hover:bg-thread-soft"
+                        >
+                          <LogOut className="size-4" aria-hidden="true" />
+                          Log out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          href="/register"
+                          onClick={() => setMenuOpen(false)}
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-on-thread transition-colors duration-150 ease-out hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
+                        >
+                          Offer Blood
+                          <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
+                        <Link
+                          href="/login"
+                          onClick={() => setMenuOpen(false)}
+                          className="inline-flex h-11 items-center justify-center rounded-md border border-line bg-paper px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink transition-colors duration-150 ease-out hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
+                        >
+                          Sign in
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </Dialog.Popup>
               </Dialog.Portal>
