@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { notify } from "@/components/toast";
 import {
   Select,
   SelectContent,
@@ -10,8 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { signUp } from "@/lib/auth-client";
 import { districts, getUpazilasByDistrict } from "@/lib/geo/bangladesh";
 import { AvatarUpload } from "./AvatarUpload";
+import { GoogleAuthButton } from "./GoogleAuthButton";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
@@ -19,14 +23,20 @@ const fieldClass =
   "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:border-ink focus:bg-paper focus:outline-none focus:ring-2 focus:ring-ink/10";
 
 export function RegisterForm() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
   const [district, setDistrict] = useState(districts[0]);
   const [upazila, setUpazila] = useState(
     () => getUpazilasByDistrict(districts[0])[0] ?? ""
   );
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const upazilas = getUpazilasByDistrict(district);
 
@@ -36,12 +46,56 @@ export function RegisterForm() {
     setUpazila(getUpazilasByDistrict(nextDistrict)[0] ?? "");
   };
 
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName || !trimmedEmail || !bloodGroup || !district || !upazila) {
+      notify.warning("Please complete all required donor profile fields.");
+      return;
+    }
+
+    if (password.length < 8) {
+      notify.warning("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      notify.error("Passwords do not match.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await signUp.email({
+        name: trimmedName,
+        email: trimmedEmail,
+        password,
+        image: avatarUrl || undefined,
+        bloodGroup,
+        district,
+        upazila,
+      });
+
+      if (error) {
+        notify.error(error.message ?? "Could not create your account.");
+        return;
+      }
+
+      notify.success("Donor account created. Welcome to RedThread!");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      notify.error("Registration failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <form
-      onSubmit={(e) => e.preventDefault()}
-      className="flex flex-col gap-5"
-      noValidate
-    >
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold tracking-[-0.02em] text-ink">
           Create your donor account
@@ -49,6 +103,14 @@ export function RegisterForm() {
         <p className="text-sm text-ink-muted">
           Register to request blood or pledge donations in your area.
         </p>
+      </div>
+
+      <GoogleAuthButton label="Sign up with Google" />
+
+      <div className="flex items-center gap-3 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+        <span className="h-px flex-1 bg-line" aria-hidden="true" />
+        or
+        <span className="h-px flex-1 bg-line" aria-hidden="true" />
       </div>
 
       <div className="flex flex-col gap-3.5">
@@ -64,6 +126,8 @@ export function RegisterForm() {
               type="text"
               autoComplete="name"
               placeholder="Farhana Rahman"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               required
               className={fieldClass}
             />
@@ -100,6 +164,8 @@ export function RegisterForm() {
             type="email"
             autoComplete="email"
             placeholder="farhana@redthread.org"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
             className={fieldClass}
           />
@@ -168,6 +234,8 @@ export function RegisterForm() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 placeholder="Min. 8 chars"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 className={`${fieldClass} pr-9`}
               />
@@ -199,6 +267,8 @@ export function RegisterForm() {
                 type={showConfirm ? "text" : "password"}
                 autoComplete="new-password"
                 placeholder="Repeat password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 className={`${fieldClass} pr-9`}
               />
@@ -223,10 +293,20 @@ export function RegisterForm() {
 
       <button
         type="submit"
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2"
+        disabled={submitting}
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
       >
-        Create Donor Account
-        <ArrowRight className="size-4" aria-hidden="true" />
+        {submitting ? (
+          <>
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            Creating Account...
+          </>
+        ) : (
+          <>
+            Create Donor Account
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </>
+        )}
       </button>
 
       <p className="text-center text-xs text-ink-muted">
@@ -241,4 +321,3 @@ export function RegisterForm() {
     </form>
   );
 }
-
