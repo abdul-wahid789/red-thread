@@ -24,7 +24,7 @@ export function ReadyToJoinSection() {
             Get Started Now
           </Link>
           <Link
-            href="/sign-in"
+            href="/login"
             className="rounded-[4px] px-2 py-2 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-paper underline underline-offset-4 transition-colors duration-150 hover:text-paper/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-thread-ink"
           >
             Sign In

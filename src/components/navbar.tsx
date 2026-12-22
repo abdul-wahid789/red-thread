@@ -86,7 +86,7 @@ export function Navbar() {
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-2">
             <Link
-              href="/sign-in"
+              href="/login"
               className="hidden h-10 items-center whitespace-nowrap rounded-md px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
             >
               Sign in
@@ -149,7 +149,7 @@ export function Navbar() {
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                     <Link
-                      href="/sign-in"
+                      href="/login"
                       onClick={() => setMenuOpen(false)}
                       className="inline-flex h-11 items-center justify-center rounded-md border border-line bg-paper px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink transition-colors duration-150 ease-out hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
                     >
