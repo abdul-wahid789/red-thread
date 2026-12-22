@@ -187,7 +187,7 @@ export function RegisterForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold tracking-[-0.02em] text-ink">
-          Create your donor account
+          Create your account
         </h2>
         <p className="text-sm text-ink-muted">
           Register to request blood or pledge donations in your area.
@@ -484,7 +484,7 @@ export function RegisterForm() {
           </>
         ) : (
           <>
-            Create Donor Account
+            Create Account
             <ArrowRight className="size-4" aria-hidden="true" />
           </>
         )}

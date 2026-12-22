@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import heroImage from "@/assets/images/hero.jpg";
+import { Footer } from "@/components/layout/Footer";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 interface AuthShellProps {
   mode: "login" | "register";
@@ -134,9 +136,9 @@ export function AuthShell({ mode, children }: AuthShellProps) {
         </aside>
 
         {/* Right form panel */}
-        <main className="flex flex-col items-center justify-center px-4 py-8 sm:px-8">
+        <div className="flex min-h-screen flex-col lg:min-h-0">
           {/* Mobile top bar */}
-          <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/85 px-4 backdrop-blur-md sm:px-6 lg:hidden">
             <Link href="/" className="inline-flex items-center gap-2">
               <Image
                 src="/logo.png"
@@ -149,16 +151,20 @@ export function AuthShell({ mode, children }: AuthShellProps) {
                 RedThread
               </span>
             </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
-            >
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
-              Home
-            </Link>
-          </div>
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+              >
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                Home
+              </Link>
+            </div>
+          </header>
 
-          <motion.div
+          <main className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8">
+            <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -208,6 +214,11 @@ export function AuthShell({ mode, children }: AuthShellProps) {
             </AnimatePresence>
           </motion.div>
         </main>
+
+        <div className="lg:hidden">
+          <Footer />
+        </div>
+      </div>
       </div>
     </MotionConfig>
   );
