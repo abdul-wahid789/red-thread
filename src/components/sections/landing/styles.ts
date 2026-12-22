@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Shared layout + control styles for the landing page (DESIGN.md tokens). */
+/** Shared layout and control styles for the landing page (DESIGN.md tokens). */
 
 export const container = "mx-auto w-full max-w-[75rem] px-5 sm:px-6 lg:px-8";
 
@@ -8,26 +8,40 @@ export const focusRingInk = cn(
   "outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
 );
 
-export const focusRingThread = cn(
-  "outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+export const focusRingInkOnPaper = cn(
+  "outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
 );
 
-export const primaryCta = cn(
-  "inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-thread px-6 text-sm font-medium tracking-[-0.005em] whitespace-nowrap text-white",
-  "transition-colors duration-150 hover:bg-thread-deep active:bg-thread-deep motion-reduce:transition-none",
-  focusRingThread
+const primaryCtaBase = cn(
+  "inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-thread px-6 text-sm font-medium tracking-[-0.005em] whitespace-nowrap text-white",
+  "outline-none transition-colors duration-150 hover:bg-thread-deep active:bg-thread-deep motion-reduce:transition-none",
+  "focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2"
 );
 
-export const secondaryCta = cn(
-  "inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-6 text-sm font-medium tracking-[-0.005em] whitespace-nowrap text-ink",
-  "transition-colors duration-150 hover:border-ink/25 hover:bg-ink/[0.03] motion-reduce:transition-none",
-  focusRingInk
+export const primaryCtaOnInk = cn(primaryCtaBase, "focus-visible:ring-offset-ink");
+
+const secondaryCtaBase = cn(
+  "inline-flex h-11 items-center justify-center gap-1.5 rounded-full border px-6 text-sm font-medium tracking-[-0.005em] whitespace-nowrap",
+  "outline-none transition-colors duration-150 motion-reduce:transition-none",
+  "focus-visible:ring-2 focus-visible:ring-offset-2"
 );
 
-export const inkCta = cn(
-  "inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-ink px-6 text-sm font-medium tracking-[-0.005em] whitespace-nowrap text-white",
-  "transition-colors duration-150 hover:bg-ink/85 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none",
-  "outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+export const secondaryCtaOnInk = cn(
+  secondaryCtaBase,
+  "border-white/25 bg-white/[0.04] text-white hover:border-white/40 hover:bg-white/10",
+  "focus-visible:ring-white focus-visible:ring-offset-ink"
+);
+
+export const inkButton = cn(
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium tracking-[-0.005em] whitespace-nowrap text-white",
+  "outline-none transition-colors duration-150 hover:bg-ink/85 motion-reduce:transition-none",
+  "focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+);
+
+export const outlineButton = cn(
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 text-sm font-medium tracking-[-0.005em] whitespace-nowrap text-ink",
+  "outline-none transition-colors duration-150 hover:border-ink/25 hover:bg-ink/[0.03] motion-reduce:transition-none",
+  "focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
 );
 
 export const textLink = cn(
@@ -36,11 +50,13 @@ export const textLink = cn(
   focusRingInk
 );
 
+export const textLinkOnInk = cn(
+  "inline-flex items-center gap-1.5 rounded-sm text-sm font-medium whitespace-nowrap text-white underline decoration-white/40 decoration-1 underline-offset-4",
+  "transition-colors duration-150 hover:decoration-white motion-reduce:transition-none",
+  "outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+);
+
 export const sectionTitle =
-  "text-[clamp(2rem,3.7vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-ink";
+  "text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance text-ink";
 
-export const sectionLead = "text-[15px] leading-[1.65] text-ink-muted";
-
-/** Small pill-like meta label (e.g. "Sample listing", "Number TBD"). */
-export const metaTag =
-  "inline-flex h-6 items-center rounded-[4px] border border-line bg-paper px-2 text-xs leading-none font-medium text-ink-muted";
+export const sectionLead = "text-[15px] leading-[1.65] text-ink-muted text-pretty";

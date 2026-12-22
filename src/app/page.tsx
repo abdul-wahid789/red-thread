@@ -1,11 +1,15 @@
 import { ThreadProgress } from "@/components/motion/ThreadProgress";
-import { Contact } from "@/components/sections/landing/Contact";
-import { Eligibility } from "@/components/sections/landing/Eligibility";
+import { Clarity } from "@/components/sections/landing/Clarity";
+import { Demand } from "@/components/sections/landing/Demand";
+import { FinalCta } from "@/components/sections/landing/FinalCta";
 import { Footer } from "@/components/sections/landing/Footer";
 import { Hero } from "@/components/sections/landing/Hero";
-import { PendingBoard } from "@/components/sections/landing/PendingBoard";
-import { Questions } from "@/components/sections/landing/Questions";
-import { Steps } from "@/components/sections/landing/Steps";
+import { Oversight } from "@/components/sections/landing/Oversight";
+import { Roles } from "@/components/sections/landing/Roles";
+import { Safety } from "@/components/sections/landing/Safety";
+import { Stories } from "@/components/sections/landing/Stories";
+import { VolunteerDispatch } from "@/components/sections/landing/VolunteerDispatch";
+import { Workflow } from "@/components/sections/landing/Workflow";
 
 export default function Home() {
   return (
@@ -16,11 +20,15 @@ export default function Home() {
         className="flex flex-1 flex-col bg-surface text-ink"
       >
         <Hero />
-        <Eligibility />
-        <Steps />
-        <PendingBoard />
-        <Questions />
-        {/* <Contact /> */}
+        <Demand />
+        <Workflow />
+        <Clarity />
+        <VolunteerDispatch />
+        <Oversight />
+        <Stories />
+        <Safety />
+        <Roles />
+        <FinalCta />
       </main>
       <Footer />
     </>

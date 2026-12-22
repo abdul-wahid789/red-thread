@@ -1,76 +1,30 @@
 import { betterAuth } from "better-auth";
-import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { nextCookies } from "better-auth/next-js";
-import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
-
-import type { AuthJwtPayload, UserRole } from "./auth.types";
-
-const authBaseUrl = (
-  process.env.BETTER_AUTH_URL ?? "http://localhost:3000"
-).replace(/\/$/, "");
-
-const mongoUri =
-  process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/redthread";
-
-const globalForMongo = globalThis as unknown as {
-  mongoClient?: MongoClient;
-};
-
-const mongoClient = globalForMongo.mongoClient ?? new MongoClient(mongoUri);
-
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.mongoClient = mongoClient;
-}
-
-const db = mongoClient.db();
-
-function toUserRole(value: unknown): UserRole {
-  return value === "admin" ? "admin" : "user";
-}
-
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+const client = new MongoClient(`mongodb://${process.env.MONGO_DB_USERNAME}:${process.env.MONGO_DB_PASSWORD}@ac-dqhvld3-shard-00-00.bt9b9yg.mongodb.net:27017,ac-dqhvld3-shard-00-01.bt9b9yg.mongodb.net:27017,ac-dqhvld3-shard-00-02.bt9b9yg.mongodb.net:27017/?ssl=true&replicaSet=atlas-14bbbk-shard-0&authSource=admin`);
+const db = client.db();
 export const auth = betterAuth({
-  baseURL: authBaseUrl,
-  secret:
-    process.env.BETTER_AUTH_SECRET ??
-    "red-thread-development-secret-change-me",
-  database: mongodbAdapter(db),
-  emailAndPassword: {
-    enabled: true,
-    requireEmailVerification: false,
-    // Sign-up returns to /sign-in before a session is created.
-    autoSignIn: false,
-  },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    },
-  },
-  user: {
-    additionalFields: {
-      // Always "user" on creation; clients can never submit a role.
-      role: {
-        type: "string",
-        required: true,
-        defaultValue: "user",
-        input: false,
-      },
-    },
-  },
-  plugins: [
-    jwt({
-      jwt: {
-        issuer: authBaseUrl,
-        audience: authBaseUrl,
-        expirationTime: "7d",
-        definePayload: ({ user }): AuthJwtPayload => ({
-          id: user.id,
-          email: user.email,
-          role: toUserRole(user.role),
-        }),
-      },
+    database: mongodbAdapter(db, {
+        client,
     }),
-    nextCookies(),
-  ],
+    emailAndPassword: {
+        enabled: true,
+    },
+
+    user: {
+        additionalFields: {
+            role: {
+                type: "string",
+                input: false
+            }
+        }
+    },
+    socialProviders: {
+        github: {
+            clientId: process.env.GITHUB_CLIENT_ID as string,
+            clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+        },
+    },
 });
+
+type Session = typeof auth.$Infer.Session
