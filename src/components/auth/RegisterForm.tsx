@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { notify } from "@/components/toast";
 import {
   Select,
@@ -19,8 +20,67 @@ import { GoogleAuthButton } from "./GoogleAuthButton";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
-const fieldClass =
-  "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:border-ink focus:bg-paper focus:outline-none focus:ring-2 focus:ring-ink/10";
+type FieldName =
+  | "name"
+  | "bloodGroup"
+  | "email"
+  | "password"
+  | "confirmPassword";
+
+type FieldErrors = Partial<Record<FieldName, string>>;
+type ShakeCounts = Record<FieldName, number>;
+
+const initialShakes: ShakeCounts = {
+  name: 0,
+  bloodGroup: 0,
+  email: 0,
+  password: 0,
+  confirmPassword: 0,
+};
+
+const baseFieldClass =
+  "h-10 w-full rounded-md border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:bg-paper focus:outline-none focus:ring-2";
+const validFieldClass = `${baseFieldClass} border-line focus:border-ink focus:ring-ink/10`;
+const errorFieldClass = `${baseFieldClass} border-thread focus:border-thread focus:ring-thread/15`;
+
+const shakeTransition = { duration: 0.35, ease: "easeInOut" as const };
+
+function validateEmail(value: string): string | undefined {
+  if (!value) return "Email address is required.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return "Enter a valid email address.";
+  }
+  return undefined;
+}
+
+function validateStrongPassword(value: string): string | undefined {
+  if (!value) return "Password is required.";
+  if (value.length < 8) return "At least 8 characters required.";
+  if (!/[A-Z]/.test(value)) return "Add at least one uppercase letter.";
+  if (!/[a-z]/.test(value)) return "Add at least one lowercase letter.";
+  if (!/[0-9]/.test(value)) return "Add at least one number.";
+  if (!/[^A-Za-z0-9]/.test(value)) return "Add at least one special character.";
+  return undefined;
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {message && (
+        <motion.p
+          id={id}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.15 }}
+          className="text-xs font-medium text-thread"
+        >
+          {message}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
 
 export function RegisterForm() {
   const router = useRouter();
@@ -37,8 +97,29 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [shakeCount, setShakeCount] = useState<ShakeCounts>(initialShakes);
 
   const upazilas = getUpazilasByDistrict(district);
+
+  const clearError = (field: FieldName) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const triggerShake = (nextErrors: FieldErrors) => {
+    setErrors(nextErrors);
+    setShakeCount((prev) => ({
+      name: nextErrors.name ? prev.name + 1 : prev.name,
+      bloodGroup: nextErrors.bloodGroup ? prev.bloodGroup + 1 : prev.bloodGroup,
+      email: nextErrors.email ? prev.email + 1 : prev.email,
+      password: nextErrors.password ? prev.password + 1 : prev.password,
+      confirmPassword: nextErrors.confirmPassword
+        ? prev.confirmPassword + 1
+        : prev.confirmPassword,
+    }));
+  };
 
   const handleDistrictChange = (nextDistrict: string | null) => {
     if (!nextDistrict) return;
@@ -52,21 +133,27 @@ export function RegisterForm() {
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
 
-    if (!trimmedName || !trimmedEmail || !bloodGroup || !district || !upazila) {
-      notify.warning("Please complete all required donor profile fields.");
+    const nextErrors: FieldErrors = {
+      name: trimmedName.length < 2 ? "Enter your full name." : undefined,
+      bloodGroup: !bloodGroup ? "Select your blood group." : undefined,
+      email: validateEmail(trimmedEmail),
+      password: validateStrongPassword(password),
+      confirmPassword:
+        !confirmPassword
+          ? "Please confirm your password."
+          : confirmPassword !== password
+            ? "Passwords do not match."
+            : undefined,
+    };
+
+    const firstError = Object.values(nextErrors).find(Boolean);
+    if (firstError) {
+      triggerShake(nextErrors);
+      notify.warning(firstError);
       return;
     }
 
-    if (password.length < 8) {
-      notify.warning("Password must be at least 8 characters long.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      notify.error("Passwords do not match.");
-      return;
-    }
-
+    setErrors({});
     setSubmitting(true);
     try {
       const { error } = await signUp.email({
@@ -80,7 +167,9 @@ export function RegisterForm() {
       });
 
       if (error) {
-        notify.error(error.message ?? "Could not create your account.");
+        const message = error.message ?? "Could not create your account.";
+        triggerShake({ email: message });
+        notify.error(message);
         return;
       }
 
@@ -121,37 +210,73 @@ export function RegisterForm() {
             <label htmlFor="reg-name" className="text-xs font-medium text-ink">
               Full Name
             </label>
-            <input
-              id="reg-name"
-              type="text"
-              autoComplete="name"
-              placeholder="Farhana Rahman"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              className={fieldClass}
-            />
+            <motion.div
+              key={`name-${shakeCount.name}`}
+              animate={
+                shakeCount.name > 0 ? { x: [0, -6, 6, -4, 4, 0] } : undefined
+              }
+              transition={shakeTransition}
+            >
+              <input
+                id="reg-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Farhana Rahman"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError("name");
+                }}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "reg-name-error" : undefined}
+                required
+                className={errors.name ? errorFieldClass : validFieldClass}
+              />
+            </motion.div>
+            <FieldError id="reg-name-error" message={errors.name} />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="reg-blood" className="text-xs font-medium text-ink">
               Blood Group
             </label>
-            <Select
-              value={bloodGroup}
-              onValueChange={(val) => setBloodGroup(val ?? "")}
+            <motion.div
+              key={`blood-${shakeCount.bloodGroup}`}
+              animate={
+                shakeCount.bloodGroup > 0
+                  ? { x: [0, -6, 6, -4, 4, 0] }
+                  : undefined
+              }
+              transition={shakeTransition}
             >
-              <SelectTrigger id="reg-blood">
-                <SelectValue placeholder="Select group" />
-              </SelectTrigger>
-              <SelectContent>
-                {bloodGroups.map((group) => (
-                  <SelectItem key={group} value={group}>
-                    {group}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <Select
+                value={bloodGroup}
+                onValueChange={(val) => {
+                  setBloodGroup(val ?? "");
+                  clearError("bloodGroup");
+                }}
+              >
+                <SelectTrigger
+                  id="reg-blood"
+                  aria-invalid={Boolean(errors.bloodGroup)}
+                  className={
+                    errors.bloodGroup
+                      ? "border-thread focus:border-thread focus:ring-thread/15"
+                      : undefined
+                  }
+                >
+                  <SelectValue placeholder="Select group" />
+                </SelectTrigger>
+                <SelectContent>
+                  {bloodGroups.map((group) => (
+                    <SelectItem key={group} value={group}>
+                      {group}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </motion.div>
+            <FieldError id="reg-blood-error" message={errors.bloodGroup} />
           </div>
         </div>
 
@@ -159,16 +284,30 @@ export function RegisterForm() {
           <label htmlFor="reg-email" className="text-xs font-medium text-ink">
             Email Address
           </label>
-          <input
-            id="reg-email"
-            type="email"
-            autoComplete="email"
-            placeholder="farhana@redthread.org"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className={fieldClass}
-          />
+          <motion.div
+            key={`email-${shakeCount.email}`}
+            animate={
+              shakeCount.email > 0 ? { x: [0, -6, 6, -4, 4, 0] } : undefined
+            }
+            transition={shakeTransition}
+          >
+            <input
+              id="reg-email"
+              type="email"
+              autoComplete="email"
+              placeholder="farhana@redthread.org"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearError("email");
+              }}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "reg-email-error" : undefined}
+              required
+              className={errors.email ? errorFieldClass : validFieldClass}
+            />
+          </motion.div>
+          <FieldError id="reg-email-error" message={errors.email} />
         </div>
 
         {/* District & Upazila */}
@@ -228,16 +367,34 @@ export function RegisterForm() {
             >
               Password
             </label>
-            <div className="relative">
+            <motion.div
+              key={`password-${shakeCount.password}`}
+              animate={
+                shakeCount.password > 0
+                  ? { x: [0, -6, 6, -4, 4, 0] }
+                  : undefined
+              }
+              transition={shakeTransition}
+              className="relative"
+            >
               <input
                 id="reg-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 placeholder="Min. 8 chars"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearError("password");
+                }}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={
+                  errors.password ? "reg-password-error" : undefined
+                }
                 required
-                className={`${fieldClass} pr-9`}
+                className={`${
+                  errors.password ? errorFieldClass : validFieldClass
+                } pr-9`}
               />
               <button
                 type="button"
@@ -251,7 +408,8 @@ export function RegisterForm() {
                   <Eye className="size-4" aria-hidden="true" />
                 )}
               </button>
-            </div>
+            </motion.div>
+            <FieldError id="reg-password-error" message={errors.password} />
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -261,16 +419,34 @@ export function RegisterForm() {
             >
               Confirm Password
             </label>
-            <div className="relative">
+            <motion.div
+              key={`confirm-${shakeCount.confirmPassword}`}
+              animate={
+                shakeCount.confirmPassword > 0
+                  ? { x: [0, -6, 6, -4, 4, 0] }
+                  : undefined
+              }
+              transition={shakeTransition}
+              className="relative"
+            >
               <input
                 id="reg-confirm"
                 type={showConfirm ? "text" : "password"}
                 autoComplete="new-password"
                 placeholder="Repeat password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  clearError("confirmPassword");
+                }}
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={
+                  errors.confirmPassword ? "reg-confirm-error" : undefined
+                }
                 required
-                className={`${fieldClass} pr-9`}
+                className={`${
+                  errors.confirmPassword ? errorFieldClass : validFieldClass
+                } pr-9`}
               />
               <button
                 type="button"
@@ -286,14 +462,19 @@ export function RegisterForm() {
                   <Eye className="size-4" aria-hidden="true" />
                 )}
               </button>
-            </div>
+            </motion.div>
+            <FieldError
+              id="reg-confirm-error"
+              message={errors.confirmPassword}
+            />
           </div>
         </div>
       </div>
 
-      <button
+      <motion.button
         type="submit"
         disabled={submitting}
+        whileTap={{ scale: 0.99 }}
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
       >
         {submitting ? (
@@ -307,7 +488,7 @@ export function RegisterForm() {
             <ArrowRight className="size-4" aria-hidden="true" />
           </>
         )}
-      </button>
+      </motion.button>
 
       <p className="text-center text-xs text-ink-muted">
         Already have an account?{" "}
