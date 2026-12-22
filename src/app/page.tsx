@@ -1,10 +1,27 @@
+import { Hero } from "@/components/hero";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navbar";
+import { ClearProcessSection } from "@/components/sections/clear-process/ClearProcessSection";
+import { EligibilitySection } from "@/components/sections/eligibility/EligibilitySection";
+import { FeedbackSection } from "@/components/sections/feedback/FeedbackSection";
+import { HowItWorksSection } from "@/components/sections/how-it-works/HowItWorksSection";
+import { ReadyToJoinSection } from "@/components/sections/ready-to-join/ReadyToJoinSection";
+import { StatusSection } from "@/components/sections/status/StatusSection";
 
 export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <Navbar />
-      <main id="top" className="flex-1" />
+      <main id="top" className="flex-1">
+        <Hero />
+        <StatusSection />
+        <HowItWorksSection />
+        <ClearProcessSection />
+        <FeedbackSection />
+        <EligibilitySection />
+        <ReadyToJoinSection />
+      </main>
+      <Footer />
     </div>
   );
 }
