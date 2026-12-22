@@ -17,7 +17,7 @@ function BrandLockup() {
   return (
     <Link
       href="/"
-      className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+      className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
     >
       <Image
         src="/logo.png"
@@ -27,7 +27,7 @@ function BrandLockup() {
         priority
         className="h-7 w-auto shrink-0 object-contain"
       />
-      <span className="text-[17px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
+      <span className="whitespace-nowrap text-[17px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
         RedThread
       </span>
     </Link>
@@ -46,21 +46,23 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 h-[88px] px-4 pt-4">
+    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
       <div
-        className={`mx-auto max-w-[1408px] rounded-[10px] border border-line bg-paper transition-[height] duration-200 ease-out motion-reduce:transition-none ${
-          scrolled ? "h-16" : "h-[72px]"
+        className={`mx-auto max-w-[1408px] rounded-xl border backdrop-blur-md transition-[height,background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
+          scrolled
+            ? "h-16 border-line/90 bg-paper/80 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)]"
+            : "h-[72px] border-line/75 bg-paper/85"
         }`}
       >
-        <div className="mx-auto flex h-full w-full max-w-[1264px] items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full w-full max-w-[1264px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Brand + tagline */}
-          <div className="flex min-w-0 items-center gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
             <BrandLockup />
             <span
-              className="hidden h-5 w-px bg-line min-[1200px]:inline-block"
+              className="hidden h-4 w-px shrink-0 bg-line min-[1200px]:inline-block"
               aria-hidden="true"
             />
-            <span className="hidden text-xs leading-[1.4] font-medium text-ink-muted min-[1200px]:inline-block">
+            <span className="hidden whitespace-nowrap text-xs leading-[1.4] font-medium text-ink-muted min-[1200px]:inline-block">
               Connected by kindness. Bound by life.
             </span>
           </div>
@@ -74,7 +76,7 @@ export function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                className="inline-flex h-10 items-center rounded-md px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-md px-3.5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none"
               >
                 {link.label}
               </a>
@@ -85,16 +87,16 @@ export function Navbar() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/sign-in"
-              className="hidden h-10 items-center rounded-md px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
+              className="hidden h-10 items-center whitespace-nowrap rounded-md px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
             >
               Sign in
             </Link>
             <Link
               href="/register"
-              className="hidden h-11 items-center justify-center gap-2 rounded-md bg-thread px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-on-thread transition-colors duration-150 ease-out hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
+              className="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-thread px-4 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-on-thread transition-colors duration-150 ease-out hover:bg-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2 sm:inline-flex motion-reduce:transition-none"
             >
               Offer Blood
-              <ArrowRight className="size-4" aria-hidden="true" />
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </Link>
 
             {/* Mobile menu trigger */}

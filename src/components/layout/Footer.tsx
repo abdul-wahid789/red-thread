@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { footerColumns, footerTagline } from "./footer.data";
 
@@ -10,30 +11,13 @@ export function Footer() {
             href="/"
             className="flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 28 28"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <circle cx="7" cy="14" r="4" fill="currentColor" className="text-ink" />
-              <circle
-                cx="21"
-                cy="14"
-                r="4"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="text-ink"
-              />
-              <path
-                d="M11 14H17"
-                stroke="#DC2626"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={32}
+              height={27}
+              className="h-7 w-auto shrink-0 object-contain"
+            />
             <span className="text-[17px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
               RedThread
             </span>
