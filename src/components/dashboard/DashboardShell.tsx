@@ -183,44 +183,49 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="flex min-w-0 shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             <Image
               src="/logo.png"
               alt=""
-              width={28}
-              height={24}
-              className="h-6 w-auto shrink-0 object-contain"
+              width={24}
+              height={20}
+              className="h-5 w-auto shrink-0 object-contain"
             />
-            <span className="text-[17px] font-semibold tracking-[-0.02em] text-ink">
+            <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-ink">
               RedThread
             </span>
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <Badge
               variant="secondary"
-              className="border-success/20 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success"
+              className="gap-1 rounded-full border-success/20 bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success"
             >
+              <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
               Active
             </Badge>
             <ThemeToggle />
           </div>
         </div>
 
-        {/* User info card at top */}
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
-          <div className="shrink-0 rounded-full ring-1 ring-thread/50">
-            <UserAvatar user={user} size="md" />
-          </div>
+        {/* User info card at top (no green dot on avatar) */}
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
+          <UserAvatar user={user} size="md" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-ink">
               {user.name}
             </p>
-            <p className="truncate text-xs text-ink-muted">
-              {roleLabel}
-              {bloodGroup ? ` · Blood ${bloodGroup}` : ""}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-medium text-ink-muted">
+                {roleLabel}
+              </span>
+              {bloodGroup && (
+                <span className="inline-flex items-center rounded-full bg-thread px-2 py-0.5 font-mono text-[10px] font-semibold text-on-thread">
+                  Blood {bloodGroup}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -236,7 +241,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 onClick={() => setMobileOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+                  "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
                   active
                     ? "border border-thread/30 bg-thread-soft text-thread-ink"
                     : "text-ink-muted hover:bg-surface hover:text-ink"
@@ -322,7 +327,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-line bg-paper lg:block">
+      <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 border-r border-line bg-paper lg:block">
         {sidebarContent}
       </aside>
 
