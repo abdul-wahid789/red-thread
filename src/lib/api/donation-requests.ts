@@ -1,5 +1,5 @@
 import { apiFetch } from "./client";
-import type { DonationRequestItem } from "./dashboard";
+import type { DonationRequestItem, DonationStatus } from "./dashboard";
 
 export interface CreateDonationRequestPayload {
   recipientName: string;
@@ -11,6 +11,36 @@ export interface CreateDonationRequestPayload {
   donationDate: string;
   donationTime: string;
   requestMessage: string;
+}
+
+export interface PaginatedDonationRequests {
+  items: DonationRequestItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export function getMyDonationRequests(params: {
+  status?: DonationStatus | "all";
+  page?: number;
+  limit?: number;
+}): Promise<PaginatedDonationRequests> {
+  const search = new URLSearchParams();
+  if (params.status && params.status !== "all") {
+    search.set("status", params.status);
+  }
+  if (params.page) {
+    search.set("page", String(params.page));
+  }
+  if (params.limit) {
+    search.set("limit", String(params.limit));
+  }
+
+  const query = search.toString();
+  return apiFetch<PaginatedDonationRequests>(
+    `/api/v1/donation-requests/my${query ? `?${query}` : ""}`
+  );
 }
 
 export function createDonationRequest(
