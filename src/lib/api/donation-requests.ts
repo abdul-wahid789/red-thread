@@ -43,6 +43,14 @@ export function getMyDonationRequests(params: {
   );
 }
 
+export function getDonationRequestById(
+  id: string
+): Promise<DonationRequestItem> {
+  return apiFetch<DonationRequestItem>(
+    `/api/v1/donation-requests/${encodeURIComponent(id)}`
+  );
+}
+
 export function createDonationRequest(
   payload: CreateDonationRequestPayload
 ): Promise<DonationRequestItem> {
@@ -50,4 +58,26 @@ export function createDonationRequest(
     method: "POST",
     body: payload,
   });
+}
+
+export function updateDonationRequest(
+  id: string,
+  payload: CreateDonationRequestPayload
+): Promise<DonationRequestItem> {
+  return apiFetch<DonationRequestItem>(
+    `/api/v1/donation-requests/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: payload,
+    }
+  );
+}
+
+export function donateToRequest(id: string): Promise<DonationRequestItem> {
+  return apiFetch<DonationRequestItem>(
+    `/api/v1/donation-requests/${encodeURIComponent(id)}/donate`,
+    {
+      method: "POST",
+    }
+  );
 }

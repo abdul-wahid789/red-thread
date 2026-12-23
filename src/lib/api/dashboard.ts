@@ -11,16 +11,22 @@ export interface MonthlyActivityPoint {
 
 export interface DonationRequestItem {
   _id: string;
+  requesterId: string;
+  requesterName: string;
+  requesterEmail: string;
   recipientName: string;
   recipientDistrict: string;
   recipientUpazila: string;
   hospitalName: string;
+  fullAddress: string;
   bloodGroup: string;
   donationDate: string;
   donationTime: string;
+  requestMessage: string;
   status: DonationStatus;
   donorName?: string;
   donorEmail?: string;
+  createdAt?: string;
 }
 
 export interface DonorOverviewData {
