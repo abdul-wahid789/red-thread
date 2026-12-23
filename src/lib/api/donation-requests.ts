@@ -21,6 +21,28 @@ export interface PaginatedDonationRequests {
   totalPages: number;
 }
 
+export function getAllDonationRequests(params: {
+  status?: DonationStatus | "all";
+  page?: number;
+  limit?: number;
+}): Promise<PaginatedDonationRequests> {
+  const search = new URLSearchParams();
+  if (params.status && params.status !== "all") {
+    search.set("status", params.status);
+  }
+  if (params.page) {
+    search.set("page", String(params.page));
+  }
+  if (params.limit) {
+    search.set("limit", String(params.limit));
+  }
+
+  const query = search.toString();
+  return apiFetch<PaginatedDonationRequests>(
+    `/api/v1/donation-requests/all${query ? `?${query}` : ""}`
+  );
+}
+
 export function getMyDonationRequests(params: {
   status?: DonationStatus | "all";
   page?: number;

@@ -65,7 +65,7 @@ export function getDashboardOverview(): Promise<DashboardOverviewData> {
 
 export function updateDonationRequestStatus(
   id: string,
-  status: "done" | "canceled"
+  status: "inprogress" | "done" | "canceled"
 ): Promise<DonationRequestItem> {
   return apiFetch<DonationRequestItem>(
     `/api/v1/donation-requests/${encodeURIComponent(id)}/status`,
