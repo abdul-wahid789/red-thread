@@ -130,6 +130,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <main className="flex-1 p-5 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-6xl">
             <OverviewSkeleton />
+            <div className="hidden" aria-hidden="true">
+              {children}
+            </div>
           </div>
         </main>
       </div>
@@ -155,6 +158,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           >
             Sign out
           </button>
+          <div className="hidden" aria-hidden="true">
+            {children}
+          </div>
         </div>
       </div>
     );
