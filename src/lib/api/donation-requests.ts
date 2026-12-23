@@ -21,6 +21,50 @@ export interface PaginatedDonationRequests {
   totalPages: number;
 }
 
+export interface PublicPendingRequest {
+  _id: string;
+  recipientName: string;
+  recipientDistrict: string;
+  recipientUpazila: string;
+  hospitalName: string;
+  bloodGroup: string;
+  donationDate: string;
+  donationTime: string;
+  status: DonationStatus;
+}
+
+export interface PublicPendingRequestsResponse {
+  items: PublicPendingRequest[];
+  total: number;
+  activeDistricts: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export function getPublicPendingRequests(params: {
+  bloodGroup?: string;
+  page?: number;
+  limit?: number;
+}): Promise<PublicPendingRequestsResponse> {
+  const search = new URLSearchParams();
+  if (params.bloodGroup && params.bloodGroup !== "all") {
+    search.set("bloodGroup", params.bloodGroup);
+  }
+  if (params.page) {
+    search.set("page", String(params.page));
+  }
+  if (params.limit) {
+    search.set("limit", String(params.limit));
+  }
+
+  const query = search.toString();
+  return apiFetch<PublicPendingRequestsResponse>(
+    `/api/v1/donation-requests${query ? `?${query}` : ""}`,
+    { auth: false }
+  );
+}
+
 export function getAllDonationRequests(params: {
   status?: DonationStatus | "all";
   page?: number;

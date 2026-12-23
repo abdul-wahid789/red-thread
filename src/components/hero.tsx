@@ -32,14 +32,14 @@ export function Hero() {
         sizes="100vw"
         className="object-cover object-center opacity-25 mix-blend-luminosity"
       />
-      {/* Deep slate base + directional oxblood vignette */}
+      {/* Light mode: diagonal slate-to-crimson gradient; Dark mode: deep slate vignette */}
       <div
-        className="absolute inset-0 bg-linear-to-b from-[#0B1120]/90 via-[#0F172A]/80 to-[#0B1120]/95"
+        className="absolute inset-0 bg-linear-to-br from-[#0F172A]/95 via-[#7F1D1D]/85 to-[#DC2626]/70 dark:bg-linear-to-b dark:from-[#0B1120]/90 dark:via-[#0F172A]/80 dark:to-[#0B1120]/95"
         aria-hidden="true"
       />
-      {/* Subtle radial crimson ambient glow behind the focal CTA */}
+      {/* Dark mode radial crimson ambient glow */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_20%,rgba(153,27,27,0.38),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_75%_55%_at_50%_20%,rgba(153,27,27,0.38),transparent_70%)] dark:block"
         aria-hidden="true"
       />
 
@@ -88,7 +88,7 @@ export function Hero() {
           </Link>
           <Link
             href="/blood-requests"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/10 px-6 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-white backdrop-blur-xs transition-colors duration-150 ease-out hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] motion-reduce:transition-none"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-white px-6 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-[#0F172A] transition-colors duration-150 ease-out hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] dark:border dark:border-white/15 dark:bg-white/10 dark:text-white dark:backdrop-blur-xs dark:hover:bg-white/15 motion-reduce:transition-none"
           >
             Request Blood
           </Link>
