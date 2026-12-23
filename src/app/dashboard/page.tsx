@@ -78,7 +78,7 @@ export default function DashboardOverviewPage() {
       );
     }
 
-    return <OverviewSkeleton />;
+    return <OverviewSkeleton role={role} />;
   }
 
   return (
