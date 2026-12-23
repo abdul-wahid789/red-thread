@@ -79,7 +79,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
+    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6 print:hidden">
       <div
         className={`mx-auto max-w-[1408px] rounded-xl border backdrop-blur-md transition-[height,background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
           scrolled

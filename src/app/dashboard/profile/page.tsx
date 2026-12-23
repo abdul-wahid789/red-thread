@@ -38,6 +38,7 @@ export default function DashboardProfilePage() {
 
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
+  const [phone, setPhone] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
   const [district, setDistrict] = useState(districts[0]);
   const [upazila, setUpazila] = useState(
@@ -57,6 +58,7 @@ export default function DashboardProfilePage() {
 
     setName(data.name);
     setImage(data.image);
+    setPhone(data.phone ?? "");
     setBloodGroup(data.bloodGroup);
     setDistrict(resolvedDistrict);
     setUpazila(resolvedUpazila);
@@ -121,6 +123,7 @@ export default function DashboardProfilePage() {
       const updated = await updateMyProfile({
         name: trimmedName,
         image: image || undefined,
+        phone: phone.trim(),
         bloodGroup,
         district,
         upazila,
@@ -210,8 +213,8 @@ export default function DashboardProfilePage() {
 
         {isEditing && <AvatarUpload value={image} onChange={setImage} />}
 
-        {/* Name & Email */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Name, Email & Phone */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="profile-name"
@@ -225,6 +228,28 @@ export default function DashboardProfilePage() {
               value={name}
               disabled={!isEditing}
               onChange={(e) => setName(e.target.value)}
+              className={`${baseInputClass} ${
+                isEditing
+                  ? "bg-surface text-ink"
+                  : "cursor-not-allowed bg-surface/60 text-ink-muted"
+              }`}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="profile-phone"
+              className="text-xs font-medium text-ink"
+            >
+              Phone Number
+            </label>
+            <input
+              id="profile-phone"
+              type="tel"
+              placeholder="+880 1711-000000"
+              value={phone}
+              disabled={!isEditing}
+              onChange={(e) => setPhone(e.target.value)}
               className={`${baseInputClass} ${
                 isEditing
                   ? "bg-surface text-ink"

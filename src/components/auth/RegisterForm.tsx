@@ -86,6 +86,7 @@ export function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
   const [district, setDistrict] = useState(districts[0]);
@@ -161,6 +162,7 @@ export function RegisterForm() {
         email: trimmedEmail,
         password,
         image: avatarUrl || undefined,
+        phone: phone.trim() || undefined,
         bloodGroup,
         district,
         upazila,
@@ -280,34 +282,51 @@ export function RegisterForm() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-email" className="text-xs font-medium text-ink">
-            Email Address
-          </label>
-          <motion.div
-            key={`email-${shakeCount.email}`}
-            animate={
-              shakeCount.email > 0 ? { x: [0, -6, 6, -4, 4, 0] } : undefined
-            }
-            transition={shakeTransition}
-          >
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="reg-email" className="text-xs font-medium text-ink">
+              Email Address
+            </label>
+            <motion.div
+              key={`email-${shakeCount.email}`}
+              animate={
+                shakeCount.email > 0 ? { x: [0, -6, 6, -4, 4, 0] } : undefined
+              }
+              transition={shakeTransition}
+            >
+              <input
+                id="reg-email"
+                type="email"
+                autoComplete="email"
+                placeholder="farhana@redthread.org"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearError("email");
+                }}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "reg-email-error" : undefined}
+                required
+                className={errors.email ? errorFieldClass : validFieldClass}
+              />
+            </motion.div>
+            <FieldError id="reg-email-error" message={errors.email} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="reg-phone" className="text-xs font-medium text-ink">
+              Phone Number
+            </label>
             <input
-              id="reg-email"
-              type="email"
-              autoComplete="email"
-              placeholder="farhana@redthread.org"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                clearError("email");
-              }}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? "reg-email-error" : undefined}
-              required
-              className={errors.email ? errorFieldClass : validFieldClass}
+              id="reg-phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+880 1711-000000"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className={validFieldClass}
             />
-          </motion.div>
-          <FieldError id="reg-email-error" message={errors.email} />
+          </div>
         </div>
 
         {/* District & Upazila */}

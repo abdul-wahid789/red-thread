@@ -13,6 +13,7 @@ import { MotionConfig, motion } from "motion/react";
 import { Footer } from "@/components/layout/Footer";
 import { UserAvatar } from "@/components/layout/UserMenu";
 import { Navbar } from "@/components/navbar";
+import { DonorPrintSheet } from "@/components/search/DonorPrintSheet";
 import { notify } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -39,8 +40,14 @@ export default function SearchDonorsPage() {
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
   const [donors, setDonors] = useState<PublicDonor[]>([]);
+  const [printDonors, setPrintDonors] = useState<PublicDonor[]>([]);
+  const [printMeta, setPrintMeta] = useState({
+    generatedAt: "",
+    docRef: "RT-DIR-2026",
+  });
   const [hasSearched, setHasSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [printing, setPrinting] = useState(false);
 
   const upazilas = district ? getUpazilasByDistrict(district) : [];
 
@@ -98,6 +105,51 @@ export default function SearchDonorsPage() {
     void runSearch(demo);
   };
 
+  const handlePrintAll = async () => {
+    setPrinting(true);
+    try {
+      const allMatching = await searchPublicDonors({
+        bloodGroup: bloodGroup || undefined,
+        district: district || undefined,
+        upazila: upazila || undefined,
+        all: true,
+      });
+
+      if (allMatching.length === 0) {
+        notify.warning("No matching donors to print.");
+        return;
+      }
+
+      const now = new Date();
+      const generatedAt = now.toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}${String(
+        now.getDate()
+      ).padStart(2, "0")}`;
+
+      setPrintDonors(allMatching);
+      setPrintMeta({
+        generatedAt,
+        docRef: `RT-DIR-${now.getFullYear()}-${mmdd}`,
+      });
+
+      setTimeout(() => {
+        window.print();
+      }, 100);
+    } catch (err) {
+      notify.error(
+        err instanceof Error ? err.message : "Failed to prepare print sheet."
+      );
+    } finally {
+      setPrinting(false);
+    }
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col bg-surface">
@@ -105,7 +157,7 @@ export default function SearchDonorsPage() {
 
         <main className="flex-1">
           {/* Banner + Search Form Card */}
-          <section className="relative isolate overflow-hidden border-b border-line bg-[#0B1120] text-slate-50">
+          <section className="relative isolate overflow-hidden border-b border-line bg-[#0B1120] text-slate-50 print:hidden">
             <div
               className="absolute inset-0 bg-linear-to-br from-[#0F172A]/95 via-[#7F1D1D]/85 to-[#DC2626]/70 dark:bg-linear-to-b dark:from-[#0B1120]/90 dark:via-[#0F172A]/80 dark:to-[#0B1120]/95"
               aria-hidden="true"
@@ -238,7 +290,7 @@ export default function SearchDonorsPage() {
           </section>
 
           {/* Results / Default State */}
-          <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8">
+          <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8 print:hidden">
             {!hasSearched ? (
               <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-xl border border-line bg-paper p-8 text-center sm:p-10">
                 <span className="inline-flex size-12 items-center justify-center rounded-full bg-thread-soft text-thread">
@@ -316,11 +368,19 @@ export default function SearchDonorsPage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:border-ink print:hidden"
+                    disabled={printing}
+                    onClick={handlePrintAll}
+                    className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:border-ink disabled:opacity-60 print:hidden"
                   >
-                    <Printer className="size-3.5" aria-hidden="true" />
-                    Print / Save PDF
+                    {printing ? (
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Printer className="size-3.5" aria-hidden="true" />
+                    )}
+                    {printing ? "Preparing..." : "Print / Save PDF"}
                   </button>
                 </div>
 
@@ -377,6 +437,15 @@ export default function SearchDonorsPage() {
               </div>
             )}
           </section>
+
+          <DonorPrintSheet
+            donors={printDonors.length > 0 ? printDonors : donors}
+            bloodGroup={bloodGroup}
+            district={district}
+            upazila={upazila}
+            generatedAt={printMeta.generatedAt}
+            docRef={printMeta.docRef}
+          />
         </main>
 
         <Footer />
