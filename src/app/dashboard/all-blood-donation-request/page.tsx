@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Droplet, ShieldAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { normalizeDashboardRole } from "@/components/dashboard/DashboardShell";
+import { MobileRequestCard } from "@/components/dashboard/MobileRequestCard";
 import { RequestsTableSkeleton } from "@/components/dashboard/RequestsTableSkeleton";
 import { notify } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
@@ -241,8 +242,26 @@ export default function AllBloodDonationRequestsPage() {
           </p>
         </div>
       ) : (
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-paper">
-          <div className="overflow-x-auto">
+        <div className="flex flex-col gap-4">
+          {/* Mobile Stacked Cards */}
+          <div className="flex flex-col gap-3 md:hidden">
+            {items.map((item) => (
+              <MobileRequestCard
+                key={item._id}
+                item={item}
+                busy={busyId === item._id}
+                allowMarkInProgress
+                showView={isAdmin}
+                showDelete={isAdmin}
+                onStatusChange={handleStatusUpdate}
+                onDelete={handleAdminDelete}
+              />
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden flex-col overflow-hidden rounded-lg border border-line bg-paper md:flex">
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-line bg-surface">
@@ -383,9 +402,10 @@ export default function AllBloodDonationRequestsPage() {
               </tbody>
             </table>
           </div>
+          </div>
 
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-paper px-4 py-3">
               <button
                 type="button"
                 disabled={page <= 1}

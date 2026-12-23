@@ -317,8 +317,128 @@ export default function AllUsersPage() {
           </p>
         </div>
       ) : (
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-paper">
-          <div className="overflow-x-auto">
+        <div className="flex flex-col gap-4">
+          {/* Mobile User Cards */}
+          <div className="flex flex-col gap-3 md:hidden">
+            {items.map((u) => {
+              const isBusy = busyId === u.id;
+              const isBlocked = u.status === "blocked";
+              const isDonor = u.role === "donor" || u.role === "user";
+
+              return (
+                <article
+                  key={u.id}
+                  className="flex items-start justify-between gap-3 rounded-lg border border-line bg-paper p-4"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <UserAvatar user={u} size="md" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">
+                        {u.name}
+                      </p>
+                      <p className="truncate font-mono text-xs text-ink-muted">
+                        {u.email}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          variant={u.role === "admin" ? "default" : "secondary"}
+                          className="text-[11px] capitalize"
+                        >
+                          {u.role}
+                        </Badge>
+                        <span
+                          className={cn(
+                            "inline-flex rounded-[4px] border px-2 py-0.5 text-xs font-medium",
+                            isBlocked
+                              ? "border-thread/30 bg-thread-soft text-thread-ink"
+                              : "border-success/30 bg-success/10 text-success"
+                          )}
+                        >
+                          {u.status}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      disabled={isBusy}
+                      aria-label={`Manage ${u.name}`}
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink-muted hover:border-ink hover:text-ink disabled:opacity-50"
+                    >
+                      <MoreVertical className="size-4" aria-hidden="true" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuItem onClick={() => openEditModal(u)}>
+                        <Pencil
+                          className="size-4 text-ink-muted"
+                          aria-hidden="true"
+                        />
+                        Edit User
+                      </DropdownMenuItem>
+                      {isBlocked ? (
+                        <DropdownMenuItem
+                          onClick={() => handleStatusChange(u, "active")}
+                        >
+                          <UserCheck
+                            className="size-4 text-success"
+                            aria-hidden="true"
+                          />
+                          Unblock User
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => handleStatusChange(u, "blocked")}
+                        >
+                          <UserX className="size-4" aria-hidden="true" />
+                          Block User
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      {!isDonor && (
+                        <DropdownMenuItem
+                          onClick={() => handleRoleChange(u, "donor")}
+                        >
+                          <UserIcon
+                            className="size-4 text-ink-muted"
+                            aria-hidden="true"
+                          />
+                          Make Donor (User)
+                        </DropdownMenuItem>
+                      )}
+                      {u.role !== "volunteer" && (
+                        <DropdownMenuItem
+                          onClick={() => handleRoleChange(u, "volunteer")}
+                        >
+                          <Shield
+                            className="size-4 text-ink-muted"
+                            aria-hidden="true"
+                          />
+                          Make Volunteer
+                        </DropdownMenuItem>
+                      )}
+                      {u.role !== "admin" && (
+                        <DropdownMenuItem
+                          onClick={() => handleRoleChange(u, "admin")}
+                        >
+                          <ShieldCheck
+                            className="size-4 text-thread"
+                            aria-hidden="true"
+                          />
+                          Make Admin
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden flex-col overflow-hidden rounded-lg border border-line bg-paper md:flex">
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-line bg-surface">
@@ -463,9 +583,10 @@ export default function AllUsersPage() {
               </tbody>
             </table>
           </div>
+          </div>
 
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-paper px-4 py-3">
               <button
                 type="button"
                 disabled={page <= 1}

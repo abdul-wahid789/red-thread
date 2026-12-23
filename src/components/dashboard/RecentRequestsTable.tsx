@@ -10,6 +10,7 @@ import {
   updateDonationRequestStatus,
   type DonationRequestItem,
 } from "@/lib/api/dashboard";
+import { MobileRequestCard } from "./MobileRequestCard";
 
 interface RecentRequestsTableProps {
   requests: DonationRequestItem[];
@@ -45,7 +46,7 @@ export function RecentRequestsTable({
 
   const handleStatusChange = async (
     id: string,
-    status: "done" | "canceled"
+    status: "inprogress" | "done" | "canceled"
   ) => {
     setBusyId(id);
     try {
@@ -99,7 +100,24 @@ export function RecentRequestsTable({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Cards */}
+        <div className="flex flex-col gap-3 p-4 md:hidden">
+          {requests.map((item) => (
+            <MobileRequestCard
+              key={item._id}
+              item={item}
+              busy={busyId === item._id}
+              showView
+              showEdit
+              showDelete
+              onStatusChange={handleStatusChange}
+              onDelete={(id) => setConfirmDeleteId(id)}
+            />
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-line bg-surface">

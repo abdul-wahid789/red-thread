@@ -21,6 +21,7 @@ import {
 } from "@/lib/api/dashboard";
 import { ActivityChart } from "./ActivityChart";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { MobileRequestCard } from "./MobileRequestCard";
 import { RecentRequestsTable } from "./RecentRequestsTable";
 
 interface StaffOverviewProps {
@@ -363,7 +364,22 @@ export function StaffOverview({
               </Link>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards */}
+            <div className="flex flex-col gap-3 p-4 md:hidden">
+              {recentRequests.map((item) => (
+                <MobileRequestCard
+                  key={item._id}
+                  item={item}
+                  busy={busyId === item._id}
+                  allowMarkInProgress
+                  showView={false}
+                  onStatusChange={handleStatusUpdate}
+                />
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line bg-surface">

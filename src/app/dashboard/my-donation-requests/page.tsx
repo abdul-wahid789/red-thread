@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Droplet, Plus, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
+import { MobileRequestCard } from "@/components/dashboard/MobileRequestCard";
 import { RequestsTableSkeleton } from "@/components/dashboard/RequestsTableSkeleton";
 import { notify } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
@@ -93,7 +94,7 @@ export default function MyDonationRequestsPage() {
 
   const handleStatusChange = async (
     id: string,
-    status: "done" | "canceled"
+    status: "inprogress" | "done" | "canceled"
   ) => {
     setBusyId(id);
     try {
@@ -214,8 +215,8 @@ export default function MyDonationRequestsPage() {
           </Link>
         </div>
       ) : (
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-paper">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-paper px-4 py-3">
             <span className="text-sm font-medium text-ink">
               Showing {items.length} of {total} requests
             </span>
@@ -224,7 +225,25 @@ export default function MyDonationRequestsPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Cards */}
+          <div className="flex flex-col gap-3 md:hidden">
+            {items.map((item) => (
+              <MobileRequestCard
+                key={item._id}
+                item={item}
+                busy={busyId === item._id}
+                showView
+                showEdit
+                showDelete
+                onStatusChange={handleStatusChange}
+                onDelete={(id) => setConfirmDeleteId(id)}
+              />
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-hidden rounded-lg border border-line bg-paper md:block">
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-line bg-surface">
@@ -357,10 +376,11 @@ export default function MyDonationRequestsPage() {
               </tbody>
             </table>
           </div>
+          </div>
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-paper px-4 py-3">
               <button
                 type="button"
                 disabled={page <= 1}
