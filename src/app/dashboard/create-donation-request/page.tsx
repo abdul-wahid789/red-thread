@@ -80,6 +80,7 @@ export default function CreateDonationRequestPage() {
   const [hospitalName, setHospitalName] = useState("");
   const [fullAddress, setFullAddress] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
+  const [unitsNeeded, setUnitsNeeded] = useState("1");
   const [donationDate, setDonationDate] = useState("");
   const [donationTime, setDonationTime] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -163,6 +164,7 @@ export default function CreateDonationRequestPage() {
         hospitalName: hospitalName.trim(),
         fullAddress: fullAddress.trim(),
         bloodGroup,
+        unitsNeeded: Math.max(1, Math.min(10, Number(unitsNeeded) || 1)),
         donationDate,
         donationTime,
         requestMessage: requestMessage.trim(),
@@ -396,8 +398,8 @@ export default function CreateDonationRequestPage() {
           </div>
         </div>
 
-        {/* Blood Group, Date & Time */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {/* Blood Group, Units Needed, Date & Time */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="req-blood" className="text-xs font-medium text-ink">
               Blood Group
@@ -439,6 +441,22 @@ export default function CreateDonationRequestPage() {
               </Select>
             </motion.div>
             <FieldError message={errors.bloodGroup} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="req-units" className="text-xs font-medium text-ink">
+              Units Needed
+            </label>
+            <input
+              id="req-units"
+              type="number"
+              min={1}
+              max={10}
+              value={unitsNeeded}
+              onChange={(e) => setUnitsNeeded(e.target.value)}
+              required
+              className={validInputClass}
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">

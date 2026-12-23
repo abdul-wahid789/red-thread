@@ -35,6 +35,6 @@ export const donorProfile = {
 
 export const timelineSteps: TimelineStep[] = [
   { label: "1. Pending Review", time: "02:10 AM" },
-  { label: "2. Volunteer Accepted (ETA 18 min)", time: "02:16 AM" },
+  { label: "2. Volunteer Accepted", time: "02:16 AM" },
   { label: "3. Completed at Dhaka Medical", time: "Awaiting" },
 ];

@@ -139,6 +139,18 @@ function BloodRequestDetailsContent() {
   };
 
   const isCreator = Boolean(user?.id && item?.requesterId === user.id);
+  const targetUnits = item?.unitsNeeded ?? 1;
+  const confirmedUnits = item?.confirmedUnits ?? (item?.donorName ? 1 : 0);
+  const alreadyConfirmed = Boolean(
+    user?.id &&
+      (item?.confirmedDonors ?? []).some((entry) => entry.donorId === user.id)
+  );
+  const canDonate =
+    !isCreator &&
+    !alreadyConfirmed &&
+    item?.status !== "done" &&
+    item?.status !== "canceled" &&
+    confirmedUnits < targetUnits;
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -284,25 +296,54 @@ function BloodRequestDetailsContent() {
               </div>
 
               <div className="rounded-lg border border-line bg-surface p-4">
-                <p className="text-xs font-medium tracking-wider text-ink-muted uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-medium tracking-wider text-ink-muted uppercase">
+                    Units Progress
+                  </p>
+                  <span className="font-mono text-xs font-semibold text-ink tabular-nums">
+                    {confirmedUnits} / {targetUnits}{" "}
+                    {targetUnits === 1 ? "unit" : "units"} confirmed
+                  </span>
+                </div>
+                <p className="mt-3 text-xs font-medium tracking-wider text-ink-muted uppercase">
                   Request Message
                 </p>
-                <p className="mt-2 text-sm leading-[1.6] text-ink">
+                <p className="mt-1.5 text-sm leading-[1.6] text-ink">
                   {item.requestMessage}
                 </p>
               </div>
 
-              {item.donorName && (
+              {(item.confirmedDonors?.length || item.donorName) && (
                 <div className="rounded-lg border border-success/30 bg-success/10 p-4">
                   <p className="text-xs font-medium tracking-wider text-success uppercase">
-                    Assigned Donor
+                    Confirmed Donors ({confirmedUnits}/{targetUnits})
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-ink">
-                    {item.donorName}
-                  </p>
-                  <p className="font-mono text-xs text-ink-muted">
-                    {item.donorEmail}
-                  </p>
+                  {item.confirmedDonors && item.confirmedDonors.length > 0 ? (
+                    <div className="mt-2 flex flex-col gap-1.5">
+                      {item.confirmedDonors.map((d) => (
+                        <div
+                          key={d.donorId}
+                          className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                        >
+                          <span className="font-semibold text-ink">
+                            {d.donorName}
+                          </span>
+                          <span className="font-mono text-ink-muted">
+                            {d.donorEmail}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="mt-1 text-sm font-semibold text-ink">
+                        {item.donorName}
+                      </p>
+                      <p className="font-mono text-xs text-ink-muted">
+                        {item.donorEmail}
+                      </p>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -329,7 +370,7 @@ function BloodRequestDetailsContent() {
                   </>
                 )}
 
-                {!isCreator && item.status === "pending" && (
+                {canDonate && (
                   <button
                     type="button"
                     onClick={() => setDonateModalOpen(true)}

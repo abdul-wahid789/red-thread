@@ -9,6 +9,13 @@ export interface MonthlyActivityPoint {
   pending: number;
 }
 
+export interface ConfirmedDonorInfo {
+  donorId: string;
+  donorName: string;
+  donorEmail: string;
+  confirmedAt?: string;
+}
+
 export interface DonationRequestItem {
   _id: string;
   requesterId: string;
@@ -20,6 +27,9 @@ export interface DonationRequestItem {
   hospitalName: string;
   fullAddress: string;
   bloodGroup: string;
+  unitsNeeded?: number;
+  confirmedUnits?: number;
+  confirmedDonors?: ConfirmedDonorInfo[];
   donationDate: string;
   donationTime: string;
   requestMessage: string;

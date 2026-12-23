@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Clock, Droplet, ShieldCheck } from "lucide-react";
 import heroImage from "@/assets/images/hero.jpg";
+import { HeroOpenCount } from "./hero-open-count";
 
 const stats = [
   {
@@ -106,7 +107,11 @@ export function Hero() {
                   {stat.label}
                 </p>
                 <p className="text-2xl leading-[1.1] font-semibold tracking-[-0.025em] text-white tabular-nums">
-                  {stat.value}
+                  {stat.label === "Open Requests" ? (
+                    <HeroOpenCount />
+                  ) : (
+                    stat.value
+                  )}
                 </p>
               </div>
 

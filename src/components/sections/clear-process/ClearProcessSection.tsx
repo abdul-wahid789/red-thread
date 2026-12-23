@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { motion } from "motion/react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -18,9 +19,15 @@ import {
 export function ClearProcessSection() {
   const [activeStep, setActiveStep] = useState(1);
 
-  const advanceStep = () => {
-    setActiveStep((step) => (step === timelineSteps.length ? 1 : step + 1));
-  };
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveStep((step) =>
+        step === timelineSteps.length ? 1 : step + 1
+      );
+    }, 2000);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <section className="border-b border-line bg-surface">
@@ -64,9 +71,17 @@ export function ClearProcessSection() {
           <Card className="gap-5 rounded-lg border-line bg-paper p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="flex flex-col gap-1">
-                <p className="text-xs leading-[1.4] font-medium text-balance text-ink-muted">
-                  {donorProfile.label}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs leading-[1.4] font-medium text-balance text-ink-muted">
+                    {donorProfile.label}
+                  </p>
+                  <Badge
+                    variant="outline"
+                    className="h-4.5 rounded-[4px] border-line bg-surface px-1.5 text-[10px] font-semibold tracking-wider text-ink-muted uppercase"
+                  >
+                    Demo
+                  </Badge>
+                </div>
                 <p className="text-[17px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
                   {donorProfile.name}
                 </p>
@@ -83,13 +98,13 @@ export function ClearProcessSection() {
                 <p className="text-xs leading-[1.4] font-medium tracking-wider text-ink-muted uppercase">
                   {donorProfile.requestId}
                 </p>
-                <button
-                  type="button"
-                  onClick={advanceStep}
-                  className="shrink-0 rounded-[4px] text-xs leading-[1.4] font-medium whitespace-nowrap text-thread underline underline-offset-4 transition-colors duration-150 hover:text-thread-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thread focus-visible:ring-offset-2"
-                >
-                  Simulate Next Step
-                </button>
+                <span className="inline-flex items-center gap-1.5 text-xs leading-[1.4] font-medium text-ink-muted">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-thread opacity-75" />
+                    <span className="relative inline-flex size-2 rounded-full bg-thread" />
+                  </span>
+                  Auto-simulating
+                </span>
               </div>
 
               <ol className="flex flex-col gap-3" aria-live="polite">
@@ -101,20 +116,30 @@ export function ClearProcessSection() {
                     isActive && stepNumber === timelineSteps.length;
 
                   return (
-                    <li
+                    <motion.li
                       key={step.label}
                       aria-current={isActive ? "step" : undefined}
+                      animate={{
+                        scale: isActive ? 1.015 : 1,
+                        opacity: isActive || isDone ? 1 : 0.72,
+                      }}
+                      transition={{
+                        duration: 0.3,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                       className={cn(
-                        "flex items-center justify-between gap-3 rounded-md border p-3",
-                        isActive && "border-thread bg-thread-soft",
+                        "relative flex items-center justify-between gap-3 rounded-md border p-3 transition-colors duration-300",
+                        isActive && "border-thread bg-thread-soft shadow-xs",
                         isDone && "border-line bg-surface",
                         !isActive && !isDone && "border-line bg-paper"
                       )}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span
+                        <motion.span
+                          animate={{ scale: isActive ? 1.25 : 1 }}
+                          transition={{ duration: 0.25 }}
                           className={cn(
-                            "size-2.5 shrink-0 rounded-full",
+                            "size-2.5 shrink-0 rounded-full transition-colors duration-300",
                             isActive && "bg-thread",
                             isDone && "bg-success",
                             !isActive &&
@@ -125,7 +150,7 @@ export function ClearProcessSection() {
                         />
                         <span
                           className={cn(
-                            "text-sm leading-[1.4] font-medium tracking-[-0.005em]",
+                            "text-sm leading-[1.4] font-medium tracking-[-0.005em] transition-colors duration-300",
                             isActive && "text-thread-ink",
                             isDone && "text-ink",
                             !isActive && !isDone && "text-ink-muted"
@@ -136,14 +161,14 @@ export function ClearProcessSection() {
                       </div>
                       <span
                         className={cn(
-                          "shrink-0 font-mono text-xs leading-[1.4] font-medium tabular-nums",
+                          "shrink-0 font-mono text-xs leading-[1.4] font-medium tabular-nums transition-colors duration-300",
                           isActive && "text-thread-ink",
                           !isActive && "text-ink-muted"
                         )}
                       >
                         {isFinalActive ? "02:34 AM" : step.time}
                       </span>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ol>

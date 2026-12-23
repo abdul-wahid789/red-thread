@@ -56,6 +56,7 @@ function EditDonationRequestContent() {
   const [hospitalName, setHospitalName] = useState("");
   const [fullAddress, setFullAddress] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
+  const [unitsNeeded, setUnitsNeeded] = useState("1");
   const [donationDate, setDonationDate] = useState("");
   const [donationTime, setDonationTime] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -86,6 +87,7 @@ function EditDonationRequestContent() {
         setHospitalName(data.hospitalName);
         setFullAddress(data.fullAddress);
         setBloodGroup(data.bloodGroup);
+        setUnitsNeeded(String(data.unitsNeeded ?? 1));
         setDonationDate(data.donationDate);
         setDonationTime(data.donationTime);
         setRequestMessage(data.requestMessage);
@@ -202,6 +204,7 @@ function EditDonationRequestContent() {
         hospitalName: hospitalName.trim(),
         fullAddress: fullAddress.trim(),
         bloodGroup,
+        unitsNeeded: Math.max(1, Math.min(10, Number(unitsNeeded) || 1)),
         donationDate,
         donationTime,
         requestMessage: requestMessage.trim(),
@@ -421,7 +424,7 @@ function EditDonationRequestContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="edit-blood"
@@ -444,6 +447,24 @@ function EditDonationRequestContent() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="edit-units"
+              className="text-xs font-medium text-ink"
+            >
+              Units Needed
+            </label>
+            <input
+              id="edit-units"
+              type="number"
+              min={1}
+              max={10}
+              value={unitsNeeded}
+              onChange={(e) => setUnitsNeeded(e.target.value)}
+              className={validInputClass}
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">

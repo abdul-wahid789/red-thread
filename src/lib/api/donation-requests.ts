@@ -8,9 +8,31 @@ export interface CreateDonationRequestPayload {
   hospitalName: string;
   fullAddress: string;
   bloodGroup: string;
+  unitsNeeded: number;
   donationDate: string;
   donationTime: string;
   requestMessage: string;
+}
+
+export interface BloodGroupSummaryItem {
+  group: string;
+  open: number;
+  urgent: boolean;
+  leastTimeHospital: string | null;
+  nearestDate: string | null;
+  nearestTime: string | null;
+  nearestRequestId: string | null;
+}
+
+export interface PublicDemandSummary {
+  totalOpenRequests: number;
+  groups: BloodGroupSummaryItem[];
+}
+
+export function getPublicDemandSummary(): Promise<PublicDemandSummary> {
+  return apiFetch<PublicDemandSummary>("/api/v1/donation-requests/summary", {
+    auth: false,
+  });
 }
 
 export interface PaginatedDonationRequests {
