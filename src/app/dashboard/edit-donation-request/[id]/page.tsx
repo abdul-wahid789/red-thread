@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2, Save, ShieldAlert, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { RequestDetailSkeleton } from "@/components/dashboard/RequestDetailSkeleton";
 import { notify } from "@/components/toast";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -14,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TimePicker } from "@/components/ui/time-picker";
 import {
   deleteDonationRequest,
   type DonationRequestItem,
@@ -448,12 +450,11 @@ function EditDonationRequestContent() {
             <label htmlFor="edit-date" className="text-xs font-medium text-ink">
               Donation Date
             </label>
-            <input
+            <DatePicker
               id="edit-date"
-              type="date"
               value={donationDate}
-              onChange={(e) => setDonationDate(e.target.value)}
-              className={validInputClass}
+              onChange={setDonationDate}
+              disablePast={false}
             />
           </div>
 
@@ -461,12 +462,10 @@ function EditDonationRequestContent() {
             <label htmlFor="edit-time" className="text-xs font-medium text-ink">
               Donation Time
             </label>
-            <input
+            <TimePicker
               id="edit-time"
-              type="time"
               value={donationTime}
-              onChange={(e) => setDonationTime(e.target.value)}
-              className={validInputClass}
+              onChange={setDonationTime}
             />
           </div>
         </div>

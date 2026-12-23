@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { notify } from "@/components/toast";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -12,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TimePicker } from "@/components/ui/time-picker";
 import { createDonationRequest } from "@/lib/api/donation-requests";
 import { useSession } from "@/lib/auth-client";
 import { districts, getUpazilasByDistrict } from "@/lib/geo/bangladesh";
@@ -452,18 +454,14 @@ export default function CreateDonationRequestPage() {
               }
               transition={shakeTransition}
             >
-              <input
+              <DatePicker
                 id="req-date"
-                type="date"
                 value={donationDate}
-                onChange={(e) => {
-                  setDonationDate(e.target.value);
+                hasError={Boolean(errors.donationDate)}
+                onChange={(val) => {
+                  setDonationDate(val);
                   clearError("donationDate");
                 }}
-                aria-invalid={Boolean(errors.donationDate)}
-                className={
-                  errors.donationDate ? errorInputClass : validInputClass
-                }
               />
             </motion.div>
             <FieldError message={errors.donationDate} />
@@ -482,18 +480,14 @@ export default function CreateDonationRequestPage() {
               }
               transition={shakeTransition}
             >
-              <input
+              <TimePicker
                 id="req-time"
-                type="time"
                 value={donationTime}
-                onChange={(e) => {
-                  setDonationTime(e.target.value);
+                hasError={Boolean(errors.donationTime)}
+                onChange={(val) => {
+                  setDonationTime(val);
                   clearError("donationTime");
                 }}
-                aria-invalid={Boolean(errors.donationTime)}
-                className={
-                  errors.donationTime ? errorInputClass : validInputClass
-                }
               />
             </motion.div>
             <FieldError message={errors.donationTime} />
