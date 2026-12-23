@@ -24,6 +24,7 @@ type FieldName =
   | "name"
   | "bloodGroup"
   | "email"
+  | "phone"
   | "password"
   | "confirmPassword";
 
@@ -34,6 +35,7 @@ const initialShakes: ShakeCounts = {
   name: 0,
   bloodGroup: 0,
   email: 0,
+  phone: 0,
   password: 0,
   confirmPassword: 0,
 };
@@ -115,6 +117,7 @@ export function RegisterForm() {
       name: nextErrors.name ? prev.name + 1 : prev.name,
       bloodGroup: nextErrors.bloodGroup ? prev.bloodGroup + 1 : prev.bloodGroup,
       email: nextErrors.email ? prev.email + 1 : prev.email,
+      phone: nextErrors.phone ? prev.phone + 1 : prev.phone,
       password: nextErrors.password ? prev.password + 1 : prev.password,
       confirmPassword: nextErrors.confirmPassword
         ? prev.confirmPassword + 1
@@ -133,11 +136,17 @@ export function RegisterForm() {
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
 
     const nextErrors: FieldErrors = {
       name: trimmedName.length < 2 ? "Enter your full name." : undefined,
       bloodGroup: !bloodGroup ? "Select your blood group." : undefined,
       email: validateEmail(trimmedEmail),
+      phone: !trimmedPhone
+        ? "Phone number is required."
+        : !/^[0-9+\-\s()]{10,18}$/.test(trimmedPhone)
+          ? "Enter a valid phone number."
+          : undefined,
       password: validateStrongPassword(password),
       confirmPassword:
         !confirmPassword
@@ -162,7 +171,7 @@ export function RegisterForm() {
         email: trimmedEmail,
         password,
         image: avatarUrl || undefined,
-        phone: phone.trim() || undefined,
+        phone: trimmedPhone,
         bloodGroup,
         district,
         upazila,
@@ -317,15 +326,30 @@ export function RegisterForm() {
             <label htmlFor="reg-phone" className="text-xs font-medium text-ink">
               Phone Number
             </label>
-            <input
-              id="reg-phone"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+880 1711-000000"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className={validFieldClass}
-            />
+            <motion.div
+              key={`phone-${shakeCount.phone}`}
+              animate={
+                shakeCount.phone > 0 ? { x: [0, -6, 6, -4, 4, 0] } : undefined
+              }
+              transition={shakeTransition}
+            >
+              <input
+                id="reg-phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder="+880 1711-000000"
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  clearError("phone");
+                }}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? "reg-phone-error" : undefined}
+                required
+                className={errors.phone ? errorFieldClass : validFieldClass}
+              />
+            </motion.div>
+            <FieldError id="reg-phone-error" message={errors.phone} />
           </div>
         </div>
 
