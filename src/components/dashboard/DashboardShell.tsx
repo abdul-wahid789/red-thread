@@ -26,6 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { signOut, useSession } from "@/lib/auth-client";
 import type { DashboardRole } from "@/lib/api/dashboard";
 import { cn } from "@/lib/utils";
+import { AppBreadcrumb } from "./DashboardBreadcrumb";
 import { OverviewSkeleton } from "./OverviewSkeleton";
 
 interface NavItem {
@@ -327,7 +328,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 p-5 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          <AppBreadcrumb />
+          {children}
+        </div>
       </main>
     </div>
   );

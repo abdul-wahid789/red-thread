@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { AppBreadcrumb } from "@/components/dashboard/DashboardBreadcrumb";
 import { FundingView } from "@/components/funding/FundingView";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navbar";
@@ -23,6 +24,7 @@ export default function FundingPage() {
     <div className="flex min-h-screen flex-col bg-surface">
       <Navbar />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+        <AppBreadcrumb />
         {isPending || !user ? (
           <div className="flex flex-col gap-4">
             <Skeleton className="h-8 w-56" />

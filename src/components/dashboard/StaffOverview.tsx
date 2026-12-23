@@ -179,12 +179,81 @@ export function StaffOverview({
         })}
       </div>
 
-      {/* Chart + Volunteer Scope (or full-width chart for Admin) */}
+      {/* Chart + Blood Group Demand (Admin) or Volunteer Scope */}
       {isAdmin ? (
-        <ActivityChart
-          data={activity}
-          subtitle="Platform-wide requests completed vs. pending"
-        />
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <ActivityChart
+              data={activity}
+              subtitle="Monthly request volume across all districts"
+            />
+          </div>
+
+          <article className="flex flex-col justify-between gap-4 rounded-lg border border-line bg-paper p-5 lg:col-span-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-ink">
+                  Blood Group Demand
+                </h2>
+                <p className="text-xs font-medium text-ink-muted">
+                  Live fulfillment ratio by blood type
+                </p>
+              </div>
+              <Badge variant="secondary" className="text-[10px]">
+                Live
+              </Badge>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {(data.bloodGroupDemand ?? []).length === 0 ? (
+                <p className="text-xs text-ink-muted">
+                  No blood group demand data yet.
+                </p>
+              ) : (
+                (data.bloodGroupDemand ?? []).map((item, idx) => (
+                  <div key={item.group} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-semibold text-ink">
+                        {item.group}
+                      </span>
+                      <span className="font-mono text-ink-muted tabular-nums">
+                        {item.open} open · {item.fulfillmentPct}% fulfilled
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
+                      <motion.div
+                        initial={{ width: "0%" }}
+                        animate={{ width: `${item.fulfillmentPct}%` }}
+                        transition={{
+                          duration: 0.65,
+                          delay: idx * 0.08,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className={
+                          idx === 0
+                            ? "h-full rounded-full bg-thread"
+                            : "h-full rounded-full bg-success"
+                        }
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-line pt-3 text-xs">
+              <span className="text-ink-muted">
+                Blocked accounts requiring review
+              </span>
+              <Link
+                href="/dashboard/all-users"
+                className="font-medium text-thread hover:underline underline-offset-4"
+              >
+                Review {stats.blockedUsers ?? 0} blocked →
+              </Link>
+            </div>
+          </article>
+        </div>
       ) : (
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           <div className="lg:col-span-7">

@@ -15,6 +15,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { AppBreadcrumb } from "@/components/dashboard/DashboardBreadcrumb";
 import { RequestDetailSkeleton } from "@/components/dashboard/RequestDetailSkeleton";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navbar";
@@ -144,6 +145,7 @@ function BloodRequestDetailsContent() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+        <AppBreadcrumb />
         {isPending || !user || loading ? (
           <RequestDetailSkeleton />
         ) : errorMsg || !item ? (

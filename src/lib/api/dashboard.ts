@@ -43,16 +43,25 @@ export interface DonorOverviewData {
   recentRequests: DonationRequestItem[];
 }
 
+export interface BloodGroupDemandItem {
+  group: string;
+  open: number;
+  total: number;
+  fulfillmentPct: number;
+}
+
 export interface StaffOverviewData {
   role: "volunteer" | "admin";
   stats: {
     totalUsers: number;
+    blockedUsers?: number;
     totalFundingBdt: number;
     totalRequests: number;
     pendingRequests: number;
     inProgressRequests: number;
     completedRequests: number;
   };
+  bloodGroupDemand?: BloodGroupDemandItem[];
   activity: MonthlyActivityPoint[];
   recentRequests: DonationRequestItem[];
 }
