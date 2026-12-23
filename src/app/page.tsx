@@ -2,6 +2,8 @@ import { Hero } from "@/components/hero";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navbar";
 import { ClearProcessSection } from "@/components/sections/clear-process/ClearProcessSection";
+import { CommunityFundingSection } from "@/components/sections/community-funding/CommunityFundingSection";
+import { ContactSection } from "@/components/sections/contact/ContactSection";
 import { EligibilitySection } from "@/components/sections/eligibility/EligibilitySection";
 import { FeedbackSection } from "@/components/sections/feedback/FeedbackSection";
 import { HowItWorksSection } from "@/components/sections/how-it-works/HowItWorksSection";
@@ -19,6 +21,8 @@ export default function Home() {
         <ClearProcessSection />
         <FeedbackSection />
         <EligibilitySection />
+        <CommunityFundingSection />
+        <ContactSection />
         <ReadyToJoinSection />
       </main>
       <Footer />
