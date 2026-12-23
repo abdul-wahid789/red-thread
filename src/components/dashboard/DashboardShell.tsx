@@ -53,13 +53,13 @@ const navItems: NavItem[] = [
     label: "My Donation Requests",
     href: "/dashboard/my-donation-requests",
     icon: ListChecks,
-    roles: ["donor"],
+    roles: ["donor", "volunteer", "admin"],
   },
   {
     label: "Create Request",
     href: "/dashboard/create-donation-request",
     icon: PlusCircle,
-    roles: ["donor"],
+    roles: ["donor", "volunteer", "admin"],
   },
   {
     label: "All Users",

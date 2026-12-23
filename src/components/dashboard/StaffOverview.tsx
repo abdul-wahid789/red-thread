@@ -372,7 +372,7 @@ export function StaffOverview({
                   item={item}
                   busy={busyId === item._id}
                   allowMarkInProgress
-                  showView={false}
+                  showView
                   onStatusChange={handleStatusUpdate}
                 />
               ))}
@@ -479,6 +479,12 @@ export function StaffOverview({
                                 </button>
                               </>
                             )}
+                            <Link
+                              href={`/blood-requests/${item._id}`}
+                              className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+                            >
+                              View
+                            </Link>
                             {(item.status === "done" ||
                               item.status === "canceled") && (
                               <span className="text-xs text-ink-muted">

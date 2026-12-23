@@ -251,7 +251,7 @@ export default function AllBloodDonationRequestsPage() {
                 item={item}
                 busy={busyId === item._id}
                 allowMarkInProgress
-                showView={isAdmin}
+                showView
                 showDelete={isAdmin}
                 onStatusChange={handleStatusUpdate}
                 onDelete={handleAdminDelete}
@@ -376,23 +376,21 @@ export default function AllBloodDonationRequestsPage() {
                               </button>
                             </>
                           )}
+                          <Link
+                            href={`/blood-requests/${item._id}`}
+                            className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+                          >
+                            View
+                          </Link>
                           {isAdmin && (
-                            <>
-                              <Link
-                                href={`/blood-requests/${item._id}`}
-                                className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
-                              >
-                                View
-                              </Link>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => handleAdminDelete(item._id)}
-                                className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-thread hover:border-thread disabled:opacity-50"
-                              >
-                                Delete
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleAdminDelete(item._id)}
+                              className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-thread hover:border-thread disabled:opacity-50"
+                            >
+                              Delete
+                            </button>
                           )}
                         </div>
                       </td>
