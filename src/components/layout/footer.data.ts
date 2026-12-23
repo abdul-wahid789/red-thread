@@ -29,6 +29,6 @@ export const footerColumns: FooterColumn[] = [
   },
   {
     title: "Contact",
-    links: [{ label: "support@redthread.org", href: "mailto:support@redthread.org" }],
+    links: [{ label: "abdulwahid.contact@gmail.com", href: "mailto:abdulwahid.contact@gmail.com" }],
   },
 ];

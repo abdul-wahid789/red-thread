@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowRight, LayoutDashboard, Loader2, LogOut, Menu, X } from "lucide-react";
 import { UserAvatar, UserMenu } from "@/components/layout/UserMenu";
@@ -12,16 +12,25 @@ import { notify } from "@/components/toast";
 import { signOut, useSession } from "@/lib/auth-client";
 
 const publicLinks = [
+  { label: "Home", href: "/" },
   { label: "Donation Requests", href: "/blood-requests" },
+  { label: "Search Donors", href: "/search" },
   { label: "How It Works", href: "/#how-it-works" },
-  { label: "Eligibility", href: "/#eligibility" },
 ];
 
 const authLinks = [
+  { label: "Home", href: "/" },
   { label: "Donation Requests", href: "/blood-requests" },
-  { label: "Funding", href: "/funding" },
   { label: "Search Donors", href: "/search" },
+  { label: "Funding", href: "/funding" },
+
 ];
+
+function isLinkActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  if (href.includes("#")) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 function BrandLockup() {
   return (
@@ -45,6 +54,7 @@ function BrandLockup() {
 }
 
 export function Navbar() {
+  const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const [scrolled, setScrolled] = useState(false);
@@ -95,15 +105,23 @@ export function Navbar() {
             aria-label="Primary navigation"
             className="hidden items-center gap-1 lg:flex"
           >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex h-10 items-center whitespace-nowrap rounded-md px-3.5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const active = isLinkActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex h-10 items-center whitespace-nowrap rounded-md px-3.5 text-sm leading-[1.4] font-medium tracking-[-0.005em] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                    active
+                      ? "bg-thread-soft text-thread-ink"
+                      : "text-ink-muted hover:bg-ink/5 hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Actions */}
@@ -188,17 +206,25 @@ export function Navbar() {
                     aria-label="Mobile navigation"
                     className="flex-1 overflow-y-auto"
                   >
-                    {navLinks.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex h-14 items-center justify-between border-b border-line px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-ink-muted transition-colors duration-150 ease-out hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-inset motion-reduce:transition-none"
-                      >
-                        {link.label}
-                        <ArrowRight className="size-4" aria-hidden="true" />
-                      </Link>
-                    ))}
+                    {navLinks.map((link) => {
+                      const active = isLinkActive(pathname, link.href);
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setMenuOpen(false)}
+                          className={`flex h-14 items-center justify-between border-b border-line px-5 text-sm leading-[1.4] font-medium tracking-[-0.005em] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-inset motion-reduce:transition-none ${
+                            active
+                              ? "bg-thread-soft text-thread-ink"
+                              : "text-ink-muted hover:text-ink"
+                          }`}
+                        >
+                          {link.label}
+                          <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
+                      );
+                    })}
                   </nav>
 
                   <div className="flex flex-col gap-3 border-t border-line p-5">
