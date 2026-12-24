@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import {
@@ -7,11 +9,13 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { EligibilityCheckModal } from "./EligibilityCheckModal";
 import { eligibilityItems } from "./eligibility.data";
 
 export function EligibilitySection() {
+  const [checkerOpen, setCheckerOpen] = useState(false);
   const defaultOpen = eligibilityItems
     .filter((item) => item.defaultOpen)
     .map((item) => item.id);
@@ -77,11 +81,20 @@ export function EligibilitySection() {
         </Reveal>
 
         <Reveal delay={0.1} className="flex justify-center pt-2">
-          <Link href="/register" className={buttonVariants({ size: "lg" })}>
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => setCheckerOpen(true)}
+          >
             Check My Eligibility
-          </Link>
+          </Button>
         </Reveal>
       </div>
+
+      <EligibilityCheckModal
+        open={checkerOpen}
+        onClose={() => setCheckerOpen(false)}
+      />
     </section>
   );
 }
