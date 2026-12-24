@@ -47,12 +47,20 @@ export function DatePicker({
   disablePast = true,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
+  const [today, setToday] = useState<Date | undefined>(undefined);
   const selectedDate = parseIsoDate(value);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen && !today) {
+      const current = new Date();
+      current.setHours(0, 0, 0, 0);
+      setToday(current);
+    }
+    setOpen(nextOpen);
+  };
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger
         id={id}
         type="button"
@@ -84,7 +92,7 @@ export function DatePicker({
             <Calendar
               mode="single"
               selected={selectedDate}
-              disabled={disablePast ? { before: today } : undefined}
+              disabled={disablePast && today ? { before: today } : undefined}
               onSelect={(date) => {
                 if (date) {
                   onChange(toIsoDate(date));

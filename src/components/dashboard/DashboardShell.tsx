@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -87,7 +87,7 @@ export function normalizeDashboardRole(role?: string | null): DashboardRole {
   return "donor";
 }
 
-export function DashboardShell({ children }: { children: ReactNode }) {
+function DashboardShellInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
@@ -339,5 +339,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </main>
     </div>
+  );
+}
+
+export function DashboardShell({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-surface" />
+      }
+    >
+      <DashboardShellInner>{children}</DashboardShellInner>
+    </Suspense>
   );
 }

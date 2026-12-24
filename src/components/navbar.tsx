@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -53,7 +53,7 @@ function BrandLockup() {
   );
 }
 
-export function Navbar() {
+function NavbarInner() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
@@ -279,5 +279,17 @@ export function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+export function Navbar() {
+  return (
+    <Suspense
+      fallback={
+        <header className="sticky top-0 z-40 h-16 border-b border-line bg-paper/85 backdrop-blur-md" />
+      }
+    >
+      <NavbarInner />
+    </Suspense>
   );
 }
