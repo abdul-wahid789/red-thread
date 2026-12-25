@@ -12,6 +12,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  MessageSquare,
   PlusCircle,
   ShieldAlert,
   Sparkles,
@@ -102,6 +103,12 @@ const navGroups: NavGroup[] = [
         label: "Funding",
         href: "/dashboard/funding",
         icon: HeartHandshake,
+        roles: ["donor", "volunteer", "admin"],
+      },
+      {
+        label: "Feedback",
+        href: "/dashboard/feedback",
+        icon: MessageSquare,
         roles: ["donor", "volunteer", "admin"],
       },
       {

@@ -17,10 +17,12 @@ import { Badge } from "@/components/ui/badge";
 import {
   updateDonationRequestStatus,
   type DonationRequestItem,
+  type StaffDonorInfoInput,
   type StaffOverviewData,
 } from "@/lib/api/dashboard";
 import { ActivityChart } from "./ActivityChart";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { RecordDonorModal } from "./RecordDonorModal";
 import { MobileRequestCard } from "./MobileRequestCard";
 import { RecentRequestsTable } from "./RecentRequestsTable";
 
@@ -46,6 +48,8 @@ export function StaffOverview({
   const { role, stats, activity, recentRequests } = data;
   const isAdmin = role === "admin";
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [donorModalItem, setDonorModalItem] =
+    useState<DonationRequestItem | null>(null);
 
   const kpis = [
     {
@@ -74,14 +78,20 @@ export function StaffOverview({
 
   const handleStatusUpdate = async (
     id: string,
-    nextStatus: "inprogress" | "done" | "canceled"
+    nextStatus: "inprogress" | "done" | "canceled",
+    donorInfo?: StaffDonorInfoInput
   ) => {
     setBusyId(id);
     try {
-      const updated = await updateDonationRequestStatus(id, nextStatus);
+      const updated = await updateDonationRequestStatus(
+        id,
+        nextStatus,
+        donorInfo
+      );
       onRequestsChange(
         recentRequests.map((item) => (item._id === id ? updated : item))
       );
+      setDonorModalItem(null);
       notify.success(`Request marked as ${nextStatus}.`);
     } catch (err) {
       notify.error(
@@ -90,6 +100,14 @@ export function StaffOverview({
     } finally {
       setBusyId(null);
     }
+  };
+
+  const handleMarkDoneClick = (item: DonationRequestItem) => {
+    if (!item.donorName) {
+      setDonorModalItem(item);
+      return;
+    }
+    void handleStatusUpdate(item._id, "done");
   };
 
   return (
@@ -460,9 +478,7 @@ export function StaffOverview({
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() =>
-                                    handleStatusUpdate(item._id, "done")
-                                  }
+                                  onClick={() => handleMarkDoneClick(item)}
                                   className="rounded-[4px] bg-success px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
                                 >
                                   Done
@@ -502,6 +518,19 @@ export function StaffOverview({
           </div>
         )
       )}
+
+      <RecordDonorModal
+        key={donorModalItem?._id ?? "closed"}
+        open={Boolean(donorModalItem)}
+        recipientName={donorModalItem?.recipientName ?? ""}
+        bloodGroup={donorModalItem?.bloodGroup ?? ""}
+        busy={Boolean(donorModalItem && busyId === donorModalItem._id)}
+        onClose={() => setDonorModalItem(null)}
+        onConfirm={async (donorInfo) => {
+          if (!donorModalItem) return;
+          await handleStatusUpdate(donorModalItem._id, "done", donorInfo);
+        }}
+      />
     </div>
   );
 }

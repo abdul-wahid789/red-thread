@@ -16,6 +16,7 @@ import {
 import { motion } from "motion/react";
 import { normalizeDashboardRole } from "@/components/dashboard/DashboardShell";
 import { MobileRequestCard } from "@/components/dashboard/MobileRequestCard";
+import { RecordDonorModal } from "@/components/dashboard/RecordDonorModal";
 import { RequestsTableSkeleton } from "@/components/dashboard/RequestsTableSkeleton";
 import { notify } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,7 @@ import {
   updateDonationRequestStatus,
   type DonationRequestItem,
   type DonationStatus,
+  type StaffDonorInfoInput,
 } from "@/lib/api/dashboard";
 import {
   getAllDonationRequests,
@@ -73,6 +75,8 @@ export default function AllBloodDonationRequestsPage() {
   const [result, setResult] = useState<PaginatedDonationRequests | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [donorModalItem, setDonorModalItem] =
+    useState<DonationRequestItem | null>(null);
 
   useEffect(() => {
     if (!isStaff) return;
@@ -140,11 +144,16 @@ export default function AllBloodDonationRequestsPage() {
 
   const handleStatusUpdate = async (
     id: string,
-    nextStatus: "inprogress" | "done" | "canceled"
+    nextStatus: "inprogress" | "done" | "canceled",
+    donorInfo?: StaffDonorInfoInput
   ) => {
     setBusyId(id);
     try {
-      const updated = await updateDonationRequestStatus(id, nextStatus);
+      const updated = await updateDonationRequestStatus(
+        id,
+        nextStatus,
+        donorInfo
+      );
       setResult((prev) =>
         prev
           ? {
@@ -155,6 +164,7 @@ export default function AllBloodDonationRequestsPage() {
             }
           : prev
       );
+      setDonorModalItem(null);
       notify.success(`Request status updated to ${nextStatus}.`);
     } catch (err) {
       notify.error(
@@ -163,6 +173,14 @@ export default function AllBloodDonationRequestsPage() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  const handleMarkDoneClick = (item: DonationRequestItem) => {
+    if (!item.donorName) {
+      setDonorModalItem(item);
+      return;
+    }
+    void handleStatusUpdate(item._id, "done");
   };
 
   const handleAdminDelete = async (id: string) => {
@@ -351,8 +369,14 @@ export default function AllBloodDonationRequestsPage() {
                             <p className="font-medium text-ink">
                               {item.donorName}
                             </p>
-                            <p className="font-mono">{item.donorEmail}</p>
+                            <p className="font-mono">
+                              {item.donorPhone || item.donorEmail || "Recorded by staff"}
+                            </p>
                           </div>
+                        ) : item.status === "done" ? (
+                          "Completed (No donor recorded)"
+                        ) : item.status === "canceled" ? (
+                          "Canceled"
                         ) : (
                           "Awaiting donor match"
                         )}
@@ -376,9 +400,7 @@ export default function AllBloodDonationRequestsPage() {
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() =>
-                                handleStatusUpdate(item._id, "done")
-                              }
+                              onClick={() => handleMarkDoneClick(item)}
                               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
                             >
                               <Check className="size-3.5" aria-hidden="true" />
@@ -506,6 +528,19 @@ export default function AllBloodDonationRequestsPage() {
           )}
         </div>
       )}
+
+      <RecordDonorModal
+        key={donorModalItem?._id ?? "closed"}
+        open={Boolean(donorModalItem)}
+        recipientName={donorModalItem?.recipientName ?? ""}
+        bloodGroup={donorModalItem?.bloodGroup ?? ""}
+        busy={Boolean(donorModalItem && busyId === donorModalItem._id)}
+        onClose={() => setDonorModalItem(null)}
+        onConfirm={async (donorInfo) => {
+          if (!donorModalItem) return;
+          await handleStatusUpdate(donorModalItem._id, "done", donorInfo);
+        }}
+      />
     </motion.div>
   );
 }

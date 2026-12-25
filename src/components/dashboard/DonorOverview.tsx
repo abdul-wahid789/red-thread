@@ -3,9 +3,11 @@
 import Link from "next/link";
 import {
   Activity,
+  ArrowRight,
   Clock,
   FileText,
   HeartHandshake,
+  MessageSquare,
   Plus,
   User as UserIcon,
 } from "lucide-react";
@@ -169,6 +171,31 @@ export function DonorOverview({
         requests={recentRequests}
         onRequestsChange={onRequestsChange}
       />
+
+      {/* Quick Feedback Prompt */}
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-paper p-4 sm:flex-row sm:items-center">
+        <div className="flex items-start gap-3 sm:items-center">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-thread-soft text-thread">
+            <MessageSquare className="size-4" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              How was your recent RedThread experience?
+            </p>
+            <p className="text-xs text-ink-muted">
+              Rate volunteer dispatch speed or share suggestions to help us
+              improve donor matching.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/dashboard/feedback"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-thread px-4 text-xs font-semibold text-on-thread transition-colors hover:bg-thread-deep"
+        >
+          Give Feedback
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

@@ -84,15 +84,22 @@ export function getDashboardOverview(): Promise<DashboardOverviewData> {
   return apiFetch<DashboardOverviewData>("/api/v1/dashboard/overview");
 }
 
+export interface StaffDonorInfoInput {
+  donorName: string;
+  donorEmail?: string;
+  donorPhone?: string;
+}
+
 export function updateDonationRequestStatus(
   id: string,
-  status: "inprogress" | "done" | "canceled"
+  status: "inprogress" | "done" | "canceled",
+  donorInfo?: StaffDonorInfoInput
 ): Promise<DonationRequestItem> {
   return apiFetch<DonationRequestItem>(
     `/api/v1/donation-requests/${encodeURIComponent(id)}/status`,
     {
       method: "PATCH",
-      body: { status },
+      body: { status, ...donorInfo },
     }
   );
 }
