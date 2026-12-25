@@ -480,7 +480,7 @@ export function StaffOverview({
                               </>
                             )}
                             <Link
-                              href={`/blood-requests/${item._id}`}
+                              href={`/dashboard/donation-requests/${item._id}`}
                               className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
                             >
                               View

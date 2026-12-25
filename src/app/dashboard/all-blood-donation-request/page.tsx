@@ -252,6 +252,7 @@ export default function AllBloodDonationRequestsPage() {
                 busy={busyId === item._id}
                 allowMarkInProgress
                 showView
+                showEdit={isAdmin}
                 showDelete={isAdmin}
                 onStatusChange={handleStatusUpdate}
                 onDelete={handleAdminDelete}
@@ -377,20 +378,28 @@ export default function AllBloodDonationRequestsPage() {
                             </>
                           )}
                           <Link
-                            href={`/blood-requests/${item._id}`}
+                            href={`/dashboard/donation-requests/${item._id}`}
                             className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
                           >
                             View
                           </Link>
                           {isAdmin && (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleAdminDelete(item._id)}
-                              className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-thread hover:border-thread disabled:opacity-50"
-                            >
-                              Delete
-                            </button>
+                            <>
+                              <Link
+                                href={`/dashboard/edit-donation-request/${item._id}`}
+                                className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+                              >
+                                Edit
+                              </Link>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleAdminDelete(item._id)}
+                                className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-thread hover:border-thread disabled:opacity-50"
+                              >
+                                Delete
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>

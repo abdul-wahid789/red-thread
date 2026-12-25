@@ -133,8 +133,10 @@ function EditDonationRequestContent() {
   }
 
   const isCreator = Boolean(user?.id && item.requesterId === user.id);
+  const isAdmin =
+    (user as { role?: string } | undefined)?.role === "admin";
 
-  if (!isCreator) {
+  if (!isCreator && !isAdmin) {
     return (
       <div className="flex max-w-xl flex-col items-start gap-4 rounded-lg border border-thread/30 bg-paper p-6">
         <span className="inline-flex size-10 items-center justify-center rounded-md bg-thread-soft text-thread">
@@ -145,13 +147,12 @@ function EditDonationRequestContent() {
             Edit Access Restricted
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Only the user who created this donation request can edit its
-            details.
+            Only the requester or an admin can edit this donation request.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Link
-            href={`/blood-requests/${item._id}`}
+            href={`/dashboard/donation-requests/${item._id}`}
             className="inline-flex h-9 items-center rounded-md bg-ink px-4 text-sm font-medium text-paper hover:opacity-90"
           >
             View Request Details
@@ -211,7 +212,7 @@ function EditDonationRequestContent() {
       });
 
       notify.success("Donation request updated.");
-      router.push(`/blood-requests/${item._id}`);
+      router.push(`/dashboard/donation-requests/${item._id}`);
       router.refresh();
     } catch (err) {
       notify.error(
@@ -509,7 +510,7 @@ function EditDonationRequestContent() {
 
         <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
           <Link
-            href={`/blood-requests/${item._id}`}
+            href={`/dashboard/donation-requests/${item._id}`}
             className="inline-flex h-10 items-center rounded-md border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-paper"
           >
             Cancel

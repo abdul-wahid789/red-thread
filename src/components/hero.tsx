@@ -85,13 +85,13 @@ export function Hero() {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#DC2626] px-6 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-white shadow-[0_8px_24px_-8px_rgba(220,38,38,0.6)] transition-colors duration-150 ease-out hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] motion-reduce:transition-none"
           >
             <Droplet className="size-4" aria-hidden="true" />
-            Offer Blood
+            Join as a donor
           </Link>
           <Link
-            href="/blood-requests"
+            href="/search"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-white px-6 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-[#0F172A] transition-colors duration-150 ease-out hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] dark:border dark:border-white/15 dark:bg-white/10 dark:text-white dark:backdrop-blur-xs dark:hover:bg-white/15 motion-reduce:transition-none"
           >
-            Request Blood
+            Search Donors
           </Link>
         </div>
 

@@ -159,7 +159,7 @@ export function MobileRequestCard({
             <DropdownMenuContent align="end" className="w-44">
               {showView && (
                 <DropdownMenuItem
-                  render={<Link href={`/blood-requests/${item._id}`} />}
+                  render={<Link href={`/dashboard/donation-requests/${item._id}`} />}
                 >
                   <Eye className="size-4 text-ink-muted" aria-hidden="true" />
                   View Details

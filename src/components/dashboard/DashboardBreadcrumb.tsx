@@ -21,6 +21,7 @@ const segmentLabels: Record<string, string> = {
   "all-blood-donation-request": "All Blood Requests",
   funding: "Funding",
   "blood-requests": "Blood Requests",
+  "donation-requests": "Donation Requests",
   success: "Payment Successful",
   cancel: "Payment Canceled",
 };
