@@ -2,13 +2,30 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Droplet, ShieldAlert } from "lucide-react";
+import {
+  Check,
+  Droplet,
+  Eye,
+  MoreHorizontal,
+  Pencil,
+  Play,
+  ShieldAlert,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { normalizeDashboardRole } from "@/components/dashboard/DashboardShell";
 import { MobileRequestCard } from "@/components/dashboard/MobileRequestCard";
 import { RequestsTableSkeleton } from "@/components/dashboard/RequestsTableSkeleton";
 import { notify } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   deleteDonationRequest,
   updateDonationRequestStatus,
@@ -34,10 +51,11 @@ const filterOptions: { value: StatusFilter; label: string }[] = [
 
 const statusBadgeClass: Record<string, string> = {
   pending:
-    "border-on-warning-container/20 bg-warning-container text-on-warning-container",
-  inprogress: "border-ink/20 bg-surface text-ink",
-  done: "border-success/30 bg-success/10 text-success",
-  canceled: "border-thread/30 bg-thread-soft text-thread-ink",
+    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  inprogress:
+    "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  done: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  canceled: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
 };
 
 const PAGE_LIMIT = 8;
@@ -285,7 +303,7 @@ export default function AllBloodDonationRequestsPage() {
                     Donor Information
                   </th>
                   <th className="px-4 py-3 text-right text-xs font-medium tracking-wider text-ink-muted uppercase">
-                    Update Status
+                    Actions
                   </th>
                 </tr>
               </thead>
@@ -319,7 +337,7 @@ export default function AllBloodDonationRequestsPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`inline-flex rounded-[4px] border px-2 py-0.5 text-xs font-medium ${
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                             statusBadgeClass[item.status] ??
                             statusBadgeClass.pending
                           }`}
@@ -339,8 +357,8 @@ export default function AllBloodDonationRequestsPage() {
                           "Awaiting donor match"
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                           {item.status === "pending" && (
                             <button
                               type="button"
@@ -348,59 +366,91 @@ export default function AllBloodDonationRequestsPage() {
                               onClick={() =>
                                 handleStatusUpdate(item._id, "inprogress")
                               }
-                              className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink disabled:opacity-50"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-sky-600 px-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-sky-700 disabled:opacity-50"
                             >
-                              Mark In Progress
+                              <Play className="size-3 fill-current" aria-hidden="true" />
+                              In Progress
                             </button>
                           )}
                           {item.status === "inprogress" && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() =>
-                                  handleStatusUpdate(item._id, "done")
-                                }
-                                className="rounded-[4px] bg-success px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-                              >
-                                Done
-                              </button>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() =>
-                                  handleStatusUpdate(item._id, "canceled")
-                                }
-                                className="rounded-[4px] border border-thread/30 bg-thread-soft px-2.5 py-1 text-xs font-medium text-thread-ink hover:bg-thread hover:text-white disabled:opacity-50"
-                              >
-                                Cancel
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleStatusUpdate(item._id, "done")
+                              }
+                              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                            >
+                              <Check className="size-3.5" aria-hidden="true" />
+                              Done
+                            </button>
                           )}
+
                           <Link
                             href={`/dashboard/donation-requests/${item._id}`}
-                            className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+                            title="View details"
+                            aria-label="View details"
+                            className="inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink-muted transition-colors hover:border-ink hover:text-ink"
                           >
-                            View
+                            <Eye className="size-4" aria-hidden="true" />
                           </Link>
-                          {isAdmin && (
-                            <>
-                              <Link
-                                href={`/dashboard/edit-donation-request/${item._id}`}
-                                className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              aria-label="More actions"
+                              disabled={isBusy}
+                              className="inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
+                            >
+                              <MoreHorizontal className="size-4" aria-hidden="true" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-44">
+                              <DropdownMenuItem
+                                render={
+                                  <Link
+                                    href={`/dashboard/donation-requests/${item._id}`}
+                                  />
+                                }
                               >
-                                Edit
-                              </Link>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => handleAdminDelete(item._id)}
-                                className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs font-medium text-thread hover:border-thread disabled:opacity-50"
-                              >
-                                Delete
-                              </button>
-                            </>
-                          )}
+                                <Eye className="size-4 text-ink-muted" />
+                                View details
+                              </DropdownMenuItem>
+                              {isAdmin && (
+                                <DropdownMenuItem
+                                  render={
+                                    <Link
+                                      href={`/dashboard/edit-donation-request/${item._id}`}
+                                    />
+                                  }
+                                >
+                                  <Pencil className="size-4 text-ink-muted" />
+                                  Edit request
+                                </DropdownMenuItem>
+                              )}
+                              {item.status === "inprogress" && (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleStatusUpdate(item._id, "canceled")
+                                  }
+                                  className="text-amber-700 dark:text-amber-300"
+                                >
+                                  <XCircle className="size-4" />
+                                  Cancel match
+                                </DropdownMenuItem>
+                              )}
+                              {isAdmin && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    onClick={() => handleAdminDelete(item._id)}
+                                    className="text-thread focus:text-thread"
+                                  >
+                                    <Trash2 className="size-4" />
+                                    Delete
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </td>
                     </tr>

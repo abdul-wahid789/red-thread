@@ -470,43 +470,82 @@ export default function AllUsersPage() {
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
                           <UserAvatar user={u} size="sm" />
-                          <span className="text-sm font-medium text-ink">
-                            {u.name}
-                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-ink">
+                              {u.name}
+                            </p>
+                            {u.bloodGroup && (
+                              <span className="mt-0.5 inline-block rounded border border-thread/30 bg-thread-soft px-1.5 py-0 font-mono text-[10px] font-semibold text-thread-ink">
+                                {u.bloodGroup}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 font-mono text-xs text-ink-muted">
                         {u.email}
                       </td>
                       <td className="px-4 py-3.5">
-                        <Badge
-                          variant={u.role === "admin" ? "default" : "secondary"}
-                          className="text-[11px] capitalize"
+                        <span
+                          className={cn(
+                            "inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize",
+                            u.role === "admin" &&
+                              "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                            u.role === "volunteer" &&
+                              "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+                            u.role !== "admin" &&
+                              u.role !== "volunteer" &&
+                              "border-line bg-surface text-ink"
+                          )}
                         >
                           {u.role}
-                        </Badge>
+                        </span>
                       </td>
                       <td className="px-4 py-3.5">
                         <span
                           className={cn(
-                            "inline-flex rounded-[4px] border px-2 py-0.5 text-xs font-medium",
+                            "inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize",
                             isBlocked
-                              ? "border-thread/30 bg-thread-soft text-thread-ink"
-                              : "border-success/30 bg-success/10 text-success"
+                              ? "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                           )}
                         >
                           {u.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                          {isBlocked && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleStatusChange(u, "active")}
+                              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                            >
+                              <UserCheck className="size-3.5" aria-hidden="true" />
+                              Unblock
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
                             disabled={isBusy}
-                            aria-label={`Manage ${u.name}`}
+                            onClick={() => openEditModal(u)}
+                            title="Edit user"
+                            aria-label={`Edit ${u.name}`}
                             className="inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
                           >
-                            <MoreVertical className="size-4" aria-hidden="true" />
-                          </DropdownMenuTrigger>
+                            <Pencil className="size-4" aria-hidden="true" />
+                          </button>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              disabled={isBusy}
+                              aria-label={`Manage ${u.name}`}
+                              className="inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
+                            >
+                              <MoreVertical className="size-4" aria-hidden="true" />
+                            </DropdownMenuTrigger>
 
                           <DropdownMenuContent align="end" className="w-52">
                             <DropdownMenuItem onClick={() => openEditModal(u)}>
@@ -576,6 +615,7 @@ export default function AllUsersPage() {
                             )}
                           </DropdownMenuContent>
                         </DropdownMenu>
+                        </div>
                       </td>
                     </tr>
                   );

@@ -32,12 +32,40 @@ export function AppBreadcrumb() {
 
   if (segments.length === 0) return null;
 
-  const crumbs = segments.map((seg, index) => {
-    const href = `/${segments.slice(0, index + 1).join("/")}`;
-    const isId = /^[a-f0-9]{24}$/i.test(seg) || seg.length > 18;
-    const label = segmentLabels[seg] ?? (isId ? "Details" : seg);
-    return { href, label };
-  });
+  const crumbs = (() => {
+    if (
+      segments[0] === "dashboard" &&
+      segments[1] === "edit-donation-request" &&
+      segments[2]
+    ) {
+      return [
+        { href: "/dashboard/my-donation-requests", label: "Requests" },
+        {
+          href: `/dashboard/donation-requests/${segments[2]}`,
+          label: "Edit Request",
+        },
+        { href: pathname, label: "Details" },
+      ];
+    }
+
+    if (
+      segments[0] === "dashboard" &&
+      segments[1] === "donation-requests" &&
+      segments[2]
+    ) {
+      return [
+        { href: "/dashboard/my-donation-requests", label: "Requests" },
+        { href: pathname, label: "Details" },
+      ];
+    }
+
+    return segments.map((seg, index) => {
+      const href = `/${segments.slice(0, index + 1).join("/")}`;
+      const isId = /^[a-f0-9]{24}$/i.test(seg) || seg.length > 18;
+      const label = segmentLabels[seg] ?? (isId ? "Details" : seg);
+      return { href, label };
+    });
+  })();
 
   return (
     <Breadcrumb className="mb-5">
