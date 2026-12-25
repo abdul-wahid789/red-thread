@@ -34,50 +34,75 @@ interface NavItem {
   href: string;
   icon: typeof LayoutDashboard;
   roles: DashboardRole[];
+  matchPrefixes?: string[];
 }
 
-const navItems: NavItem[] = [
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const navGroups: NavGroup[] = [
   {
-    label: "Overview",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    roles: ["donor", "volunteer", "admin"],
+    title: "Workspace",
+    items: [
+      {
+        label: "Overview",
+        href: "/dashboard",
+        icon: LayoutDashboard,
+        roles: ["donor", "volunteer", "admin"],
+      },
+      {
+        label: "My Donation Requests",
+        href: "/dashboard/my-donation-requests",
+        icon: ListChecks,
+        roles: ["donor", "volunteer", "admin"],
+        matchPrefixes: [
+          "/dashboard/donation-requests",
+          "/dashboard/edit-donation-request",
+        ],
+      },
+      {
+        label: "Create Request",
+        href: "/dashboard/create-donation-request",
+        icon: PlusCircle,
+        roles: ["donor", "volunteer", "admin"],
+      },
+    ],
   },
   {
-    label: "Profile",
-    href: "/dashboard/profile",
-    icon: UserIcon,
-    roles: ["donor", "volunteer", "admin"],
+    title: "Management",
+    items: [
+      {
+        label: "All Blood Requests",
+        href: "/dashboard/all-blood-donation-request",
+        icon: Droplet,
+        roles: ["volunteer", "admin"],
+      },
+      {
+        label: "All Users",
+        href: "/dashboard/all-users",
+        icon: Users,
+        roles: ["admin"],
+      },
+    ],
   },
   {
-    label: "My Donation Requests",
-    href: "/dashboard/my-donation-requests",
-    icon: ListChecks,
-    roles: ["donor", "volunteer", "admin"],
-  },
-  {
-    label: "Create Request",
-    href: "/dashboard/create-donation-request",
-    icon: PlusCircle,
-    roles: ["donor", "volunteer", "admin"],
-  },
-  {
-    label: "All Users",
-    href: "/dashboard/all-users",
-    icon: Users,
-    roles: ["admin"],
-  },
-  {
-    label: "All Blood Requests",
-    href: "/dashboard/all-blood-donation-request",
-    icon: Droplet,
-    roles: ["volunteer", "admin"],
-  },
-  {
-    label: "Funding",
-    href: "/dashboard/funding",
-    icon: HeartHandshake,
-    roles: ["donor", "volunteer", "admin"],
+    title: "Account & Support",
+    items: [
+      {
+        label: "Funding",
+        href: "/dashboard/funding",
+        icon: HeartHandshake,
+        roles: ["donor", "volunteer", "admin"],
+      },
+      {
+        label: "Profile",
+        href: "/dashboard/profile",
+        icon: UserIcon,
+        roles: ["donor", "volunteer", "admin"],
+      },
+    ],
   },
 ];
 
@@ -167,7 +192,12 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
     );
   }
 
-  const allowedNav = navItems.filter((item) => item.roles.includes(role));
+  const visibleGroups = navGroups
+    .map((group) => ({
+      title: group.title,
+      items: group.items.filter((item) => item.roles.includes(role)),
+    }))
+    .filter((group) => group.items.length > 0);
 
   const roleLabel =
     role === "admin"
@@ -177,7 +207,7 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
         : "Donor";
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
+    <div className="flex h-full flex-col justify-between overflow-y-auto p-4">
       <div className="flex flex-col gap-4">
         {/* Top brand + Active status + Theme toggle */}
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
@@ -229,29 +259,60 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <nav aria-label="Dashboard navigation" className="flex flex-col gap-1 pt-1">
-          {allowedNav.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
+        <nav
+          aria-label="Dashboard navigation"
+          className="flex flex-col gap-4 pt-1"
+        >
+          {visibleGroups.map((group) => (
+            <div key={group.title} className="flex flex-col gap-1">
+              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-ink-muted/75 uppercase">
+                {group.title}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  pathname === item.href ||
+                  Boolean(
+                    item.matchPrefixes?.some((prefix) =>
+                      pathname.startsWith(prefix)
+                    )
+                  );
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
-                  active
-                    ? "border border-thread/30 bg-thread-soft text-thread-ink"
-                    : "text-ink-muted hover:bg-surface hover:text-ink"
-                )}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "group relative flex h-10 items-center gap-2.5 rounded-lg border px-2.5 text-sm transition-all",
+                      active
+                        ? "border-thread/25 bg-thread-soft/75 font-semibold text-thread-ink shadow-2xs"
+                        : "border-transparent font-medium text-ink-muted hover:border-line/80 hover:bg-surface/80 hover:text-ink"
+                    )}
+                  >
+                    {active && (
+                      <span
+                        className="absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full bg-thread"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className={cn(
+                        "inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
+                        active
+                          ? "bg-thread text-on-thread shadow-2xs"
+                          : "bg-surface text-ink-muted group-hover:bg-paper group-hover:text-ink"
+                      )}
+                    >
+                      <Icon className="size-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </div>
 
