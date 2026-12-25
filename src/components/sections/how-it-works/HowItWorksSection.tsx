@@ -40,7 +40,7 @@ export function HowItWorksSection() {
 
               return (
                 <Reveal key={step.number} delay={index * 0.06} className="h-full">
-                  <Card className="relative z-10 h-full gap-4 rounded-md border-line bg-paper p-6">
+                  <Card className="uiverse-card relative z-10 h-full gap-4 rounded-md border-line bg-paper p-6">
                     <div className="flex items-center justify-between">
                       <span className="inline-flex size-10 items-center justify-center rounded-full border border-thread bg-thread-soft font-mono text-[13px] leading-[1.4] font-medium text-thread-ink tabular-nums">
                         {step.number}

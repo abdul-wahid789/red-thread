@@ -50,7 +50,7 @@ export function CommunityFundingSection() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/funding"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-thread px-4 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep"
+              className="uiverse-btn-shine inline-flex h-10 items-center justify-center gap-2 rounded-md bg-thread px-4 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep"
             >
               <Heart className="size-4" aria-hidden="true" />
               Give Fund Now
@@ -69,7 +69,7 @@ export function CommunityFundingSection() {
             const Icon = item.icon;
             return (
               <Reveal key={item.title} delay={idx * 0.06} className="h-full">
-                <Card className="h-full gap-4 rounded-xl border-line bg-paper p-6">
+                <Card className="uiverse-card h-full gap-4 rounded-xl border-line bg-paper p-6">
                   <span
                     className={`inline-flex size-10 items-center justify-center rounded-lg ${item.iconWrap}`}
                   >

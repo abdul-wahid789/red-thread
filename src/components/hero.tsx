@@ -82,7 +82,7 @@ export function Hero() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <Link
             href="/register"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#DC2626] px-6 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-white shadow-[0_8px_24px_-8px_rgba(220,38,38,0.6)] transition-colors duration-150 ease-out hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] motion-reduce:transition-none"
+            className="uiverse-btn-shine inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#DC2626] px-6 text-sm leading-[1.4] font-medium tracking-[-0.005em] text-white shadow-[0_8px_24px_-8px_rgba(220,38,38,0.6)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:bg-[#B91C1C] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] motion-reduce:transition-none"
           >
             <Droplet className="size-4" aria-hidden="true" />
             Join as a donor
@@ -100,7 +100,7 @@ export function Hero() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0F172A]/80 p-4 backdrop-blur-xs"
+              className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0F172A]/80 p-4 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25"
             >
               <div>
                 <p className="text-xs leading-[1.4] font-medium text-slate-400">
@@ -116,7 +116,11 @@ export function Hero() {
               </div>
 
               {stat.detail === "live" && (
-                <span className="rounded-[4px] border border-red-400/25 bg-red-500/15 px-2 py-0.5 text-xs leading-[1.4] font-medium text-red-200">
+                <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-red-400/25 bg-red-500/15 px-2 py-0.5 text-xs leading-[1.4] font-medium text-red-200">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
+                    <span className="relative inline-flex size-2 rounded-full bg-red-400" />
+                  </span>
                   Live
                 </span>
               )}

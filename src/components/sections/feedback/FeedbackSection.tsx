@@ -106,7 +106,7 @@ export function FeedbackSection() {
           <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
             {items.map((item, index) => (
               <Reveal key={item._id} delay={index * 0.06} className="h-full">
-                <Card className="h-full justify-between gap-5 rounded-md border-line border-t-2 border-t-thread bg-paper p-6">
+                <Card className="uiverse-card h-full justify-between gap-5 rounded-md border-line border-t-2 border-t-thread bg-paper p-6">
                   <div className="flex flex-col gap-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 rounded border border-thread/30 bg-thread-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-thread-ink">

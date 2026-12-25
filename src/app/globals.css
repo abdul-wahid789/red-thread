@@ -165,5 +165,55 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  /* Uiverse-inspired tactile card lift & subtle crimson accent */
+  .uiverse-card {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease-out;
+  }
+  .uiverse-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--thread) 42%, var(--line));
+    box-shadow: 0 14px 30px -16px rgba(15, 23, 42, 0.22);
+  }
+  .dark .uiverse-card:hover {
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Uiverse-inspired diagonal light sheen on primary CTA buttons */
+  .uiverse-btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .uiverse-btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-110%) skewX(-18deg);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.24),
+      transparent
+    );
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .uiverse-btn-shine:hover::after {
+    transform: translateX(110%) skewX(-18deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .uiverse-card,
+    .uiverse-card:hover,
+    .uiverse-btn-shine::after {
+      transition: none;
+      transform: none;
+    }
   }
 }
