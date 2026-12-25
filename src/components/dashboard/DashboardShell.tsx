@@ -14,12 +14,14 @@ import {
   Menu,
   PlusCircle,
   ShieldAlert,
+  Sparkles,
   User as UserIcon,
   Users,
   X,
 } from "lucide-react";
 import { UserAvatar } from "@/components/layout/UserMenu";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { AiChatWidget } from "@/components/ai/AiChatWidget";
 import { notify } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,6 +68,12 @@ const navGroups: NavGroup[] = [
         label: "Create Request",
         href: "/dashboard/create-donation-request",
         icon: PlusCircle,
+        roles: ["donor", "volunteer", "admin"],
+      },
+      {
+        label: "AI Assistant",
+        href: "/dashboard/ai-assistant",
+        icon: Sparkles,
         roles: ["donor", "volunteer", "admin"],
       },
     ],
@@ -399,6 +407,7 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
+      <AiChatWidget />
     </div>
   );
 }

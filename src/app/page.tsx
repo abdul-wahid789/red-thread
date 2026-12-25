@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { Hero } from "@/components/hero";
+import { AiChatWidget } from "@/components/ai/AiChatWidget";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navbar";
 import { ClearProcessSection } from "@/components/sections/clear-process/ClearProcessSection";
@@ -26,6 +28,9 @@ export default function Home() {
         <ReadyToJoinSection />
       </main>
       <Footer />
+      <Suspense fallback={null}>
+        <AiChatWidget />
+      </Suspense>
     </div>
   );
 }
