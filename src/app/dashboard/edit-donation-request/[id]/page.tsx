@@ -247,13 +247,6 @@ function EditDonationRequestContent() {
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link
-            href="/dashboard/my-donation-requests"
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            Back to My Requests
-          </Link>
           <h1 className="text-2xl font-semibold tracking-[-0.025em] text-ink">
             Edit Donation Request
           </h1>
