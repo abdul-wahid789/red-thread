@@ -161,11 +161,19 @@ export function updateDonationRequest(
   );
 }
 
-export function donateToRequest(id: string): Promise<DonationRequestItem> {
+export interface DonateToRequestPayload {
+  donorPhone?: string;
+}
+
+export function donateToRequest(
+  id: string,
+  payload?: DonateToRequestPayload
+): Promise<DonationRequestItem> {
   return apiFetch<DonationRequestItem>(
     `/api/v1/donation-requests/${encodeURIComponent(id)}/donate`,
     {
       method: "POST",
+      body: payload,
     }
   );
 }

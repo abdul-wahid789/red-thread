@@ -11,6 +11,7 @@ import {
   Loader2,
   MapPin,
   Pencil,
+  Phone,
   Trash2,
   User as UserIcon,
 } from "lucide-react";
@@ -30,6 +31,7 @@ import {
   donateToRequest,
   getDonationRequestById,
 } from "@/lib/api/donation-requests";
+import { getMyProfile } from "@/lib/api/users";
 import { useSession } from "@/lib/auth-client";
 
 const statusBadgeClass: Record<string, string> = {
@@ -54,6 +56,10 @@ function BloodRequestDetailsContent() {
   const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [defaultPhone, setDefaultPhone] = useState("");
+  const [useAlternativePhone, setUseAlternativePhone] = useState(false);
+  const [alternativePhone, setAlternativePhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
 
   useEffect(() => {
     if (!isPending && !user) {
@@ -86,16 +92,55 @@ function BloodRequestDetailsContent() {
     };
   }, [user, requestId]);
 
+  const handleOpenDonateModal = () => {
+    const sessionPhone =
+      (user as { phone?: string } | undefined)?.phone?.trim() ?? "";
+    setDefaultPhone(sessionPhone);
+    setUseAlternativePhone(!sessionPhone);
+    setAlternativePhone("");
+    setPhoneError("");
+    setDonateModalOpen(true);
+
+    if (!sessionPhone && user) {
+      getMyProfile()
+        .then((profile) => {
+          const profilePhone = profile.phone?.trim() ?? "";
+          if (profilePhone) {
+            setDefaultPhone(profilePhone);
+            setUseAlternativePhone(false);
+          }
+        })
+        .catch(() => {
+          // Keep alternative input open if profile fetch fails.
+        });
+    }
+  };
+
   const handleConfirmDonate = async () => {
     if (!item) return;
+
+    const chosenPhone = useAlternativePhone
+      ? alternativePhone.trim()
+      : defaultPhone.trim();
+
+    if (!chosenPhone || !/^[+\d\s()-]{7,20}$/.test(chosenPhone)) {
+      setPhoneError(
+        "Please enter a valid phone number for this donation request."
+      );
+      return;
+    }
+
+    setPhoneError("");
     setBusy(true);
     try {
-      const updated = await donateToRequest(item._id);
+      const updated = await donateToRequest(item._id, {
+        donorPhone: chosenPhone,
+      });
       setItem(updated);
       setDonateModalOpen(false);
       notify.success(
         "Donation pledge confirmed!",
-        "This request is now in progress."
+        "Your contact number for this request has been shared."
       );
     } catch (err) {
       notify.error(
@@ -328,9 +373,15 @@ function BloodRequestDetailsContent() {
                           <span className="font-semibold text-ink">
                             {d.donorName}
                           </span>
-                          <span className="font-mono text-ink-muted">
-                            {d.donorEmail}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-3 font-mono text-ink-muted">
+                            {d.donorPhone && (
+                              <span className="inline-flex items-center gap-1 text-ink">
+                                <Phone className="size-3 text-success" aria-hidden="true" />
+                                {d.donorPhone}
+                              </span>
+                            )}
+                            <span>{d.donorEmail}</span>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -339,9 +390,15 @@ function BloodRequestDetailsContent() {
                       <p className="mt-1 text-sm font-semibold text-ink">
                         {item.donorName}
                       </p>
-                      <p className="font-mono text-xs text-ink-muted">
-                        {item.donorEmail}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
+                        {item.donorPhone && (
+                          <span className="inline-flex items-center gap-1 text-ink">
+                            <Phone className="size-3 text-success" aria-hidden="true" />
+                            {item.donorPhone}
+                          </span>
+                        )}
+                        <span>{item.donorEmail}</span>
+                      </div>
                     </>
                   )}
                 </div>
@@ -373,7 +430,7 @@ function BloodRequestDetailsContent() {
                 {canDonate && (
                   <button
                     type="button"
-                    onClick={() => setDonateModalOpen(true)}
+                    onClick={handleOpenDonateModal}
                     className="inline-flex h-11 items-center gap-2 rounded-md bg-thread px-6 text-sm font-medium text-on-thread transition-colors hover:bg-thread-deep"
                   >
                     <Droplet className="size-4" aria-hidden="true" />
@@ -433,6 +490,88 @@ function BloodRequestDetailsContent() {
                   readOnly
                   className="h-10 rounded-md border border-line bg-surface/60 px-3 text-sm text-ink-muted"
                 />
+              </div>
+
+              <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-ink">
+                    Your Contact Phone Number
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-ink tabular-nums">
+                    {defaultPhone || "Not set on profile"}
+                  </span>
+                </div>
+
+                {defaultPhone && (
+                  <>
+                    <p className="text-xs text-ink-muted">
+                      Is this phone number correct for this blood donation
+                      request?
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUseAlternativePhone(false);
+                          setPhoneError("");
+                        }}
+                        className={`h-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+                          !useAlternativePhone
+                            ? "border-thread bg-thread-soft text-thread-ink"
+                            : "border-line bg-paper text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        Yes, use this
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUseAlternativePhone(true);
+                          setPhoneError("");
+                        }}
+                        className={`h-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+                          useAlternativePhone
+                            ? "border-thread bg-thread-soft text-thread-ink"
+                            : "border-line bg-paper text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        No, add alternative
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {useAlternativePhone && (
+                  <div className="mt-1 flex flex-col gap-1.5">
+                    <label
+                      htmlFor="alt-donor-phone"
+                      className="text-xs font-medium text-ink"
+                    >
+                      Alternative Phone Number (This Request Only)
+                    </label>
+                    <input
+                      id="alt-donor-phone"
+                      type="tel"
+                      placeholder="e.g. +880 1711-000000"
+                      value={alternativePhone}
+                      onChange={(e) => {
+                        setAlternativePhone(e.target.value);
+                        if (phoneError) setPhoneError("");
+                      }}
+                      className="h-10 rounded-md border border-line bg-paper px-3 font-mono text-sm text-ink placeholder:font-sans placeholder:text-ink-muted/60 focus:border-ink focus:outline-none"
+                    />
+                    <p className="text-[11px] leading-relaxed text-ink-muted">
+                      Only used for this blood request. Your default profile
+                      phone number will not be changed.
+                    </p>
+                  </div>
+                )}
+
+                {phoneError && (
+                  <p className="text-xs font-medium text-thread">
+                    {phoneError}
+                  </p>
+                )}
               </div>
             </div>
 

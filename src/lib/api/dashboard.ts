@@ -13,6 +13,7 @@ export interface ConfirmedDonorInfo {
   donorId: string;
   donorName: string;
   donorEmail: string;
+  donorPhone?: string;
   confirmedAt?: string;
 }
 
@@ -36,6 +37,7 @@ export interface DonationRequestItem {
   status: DonationStatus;
   donorName?: string;
   donorEmail?: string;
+  donorPhone?: string;
   createdAt?: string;
 }
 
