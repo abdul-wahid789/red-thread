@@ -7,9 +7,11 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Droplet,
   HeartHandshake,
+  History,
   Home,
   LayoutDashboard,
   ListChecks,
+  Lock,
   LogOut,
   Menu,
   MessageSquare,
@@ -29,6 +31,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { signOut, useSession } from "@/lib/auth-client";
 import type { DashboardRole } from "@/lib/api/dashboard";
 import { cn } from "@/lib/utils";
+import { BlockedUserDashboard } from "./BlockedUserDashboard";
 import { AppBreadcrumb } from "./DashboardBreadcrumb";
 import { OverviewSkeleton } from "./OverviewSkeleton";
 
@@ -139,7 +142,12 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
   );
   const status =
     (user as { status?: string } | undefined)?.status ?? "active";
+  const isBlocked = status === "blocked";
   const bloodGroup = (user as { bloodGroup?: string } | undefined)?.bloodGroup;
+  const district = (user as { district?: string } | undefined)?.district;
+  const isBlockedReadOnlyRoute =
+    pathname === "/dashboard/my-donation-requests" ||
+    pathname.startsWith("/dashboard/donation-requests/");
 
   useEffect(() => {
     if (!isPending && !user) {
@@ -180,33 +188,6 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
     );
   }
 
-  if (status === "blocked") {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface p-6">
-        <div className="flex max-w-md flex-col items-center gap-4 rounded-xl border border-line bg-paper p-8 text-center">
-          <span className="inline-flex size-12 items-center justify-center rounded-full bg-thread-soft text-thread">
-            <ShieldAlert className="size-6" aria-hidden="true" />
-          </span>
-          <h1 className="text-xl font-semibold text-ink">Account Blocked</h1>
-          <p className="text-sm text-ink-muted">
-            Your account has been restricted by an administrator and cannot
-            access dashboard actions.
-          </p>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex h-10 items-center justify-center rounded-md bg-thread px-5 text-sm font-medium text-on-thread hover:bg-thread-deep"
-          >
-            Sign out
-          </button>
-          <div className="hidden" aria-hidden="true">
-            {children}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const visibleGroups = navGroups
     .map((group) => ({
       title: group.title,
@@ -243,13 +224,22 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex shrink-0 items-center gap-1">
-            <Badge
-              variant="secondary"
-              className="gap-1 rounded-full border-success/20 bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success"
-            >
-              <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-              Active
-            </Badge>
+            {isBlocked ? (
+              <Badge
+                variant="secondary"
+                className="gap-1 rounded-full border-thread/30 bg-thread-soft px-2 py-0.5 text-[10px] font-semibold text-thread-ink"
+              >
+                Blocked
+              </Badge>
+            ) : (
+              <Badge
+                variant="secondary"
+                className="gap-1 rounded-full border-success/20 bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success"
+              >
+                <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+                Active
+              </Badge>
+            )}
             <ThemeToggle />
           </div>
         </div>
@@ -274,61 +264,128 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <nav
-          aria-label="Dashboard navigation"
-          className="flex flex-col gap-4 pt-1"
-        >
-          {visibleGroups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-1">
-              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-ink-muted/75 uppercase">
-                {group.title}
-              </p>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.href ||
-                  Boolean(
-                    item.matchPrefixes?.some((prefix) =>
-                      pathname.startsWith(prefix)
-                    )
-                  );
+        {isBlocked ? (
+          <nav
+            aria-label="Restricted dashboard navigation"
+            className="flex flex-col gap-4 pt-1"
+          >
+            <div className="flex flex-col gap-1">
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex h-10 items-center gap-2.5 rounded-lg border px-2.5 text-sm transition-all",
+                  !isBlockedReadOnlyRoute
+                    ? "border-thread/25 bg-thread-soft/75 font-semibold text-thread-ink"
+                    : "border-transparent font-medium text-ink-muted hover:bg-surface hover:text-ink"
+                )}
+              >
+                <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
+                <span>Account Restricted</span>
+              </Link>
+              <Link
+                href="/dashboard/my-donation-requests"
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex h-10 items-center justify-between gap-2 rounded-lg border px-2.5 text-sm transition-all",
+                  isBlockedReadOnlyRoute
+                    ? "border-thread/25 bg-thread-soft/75 font-semibold text-thread-ink"
+                    : "border-transparent font-medium text-ink-muted hover:bg-surface hover:text-ink"
+                )}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <History className="size-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Past History</span>
+                </span>
+                <span className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                  Read-Only
+                </span>
+              </Link>
+            </div>
 
+            <div className="flex flex-col gap-1">
+              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-ink-muted/75 uppercase">
+                Suspended Features
+              </p>
+              {[
+                { label: "Create Request", icon: PlusCircle },
+                { label: "Profile Settings", icon: UserIcon },
+                { label: "AI Assistant", icon: Sparkles },
+              ].map((locked) => {
+                const LockedIcon = locked.icon;
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "group relative flex h-10 items-center gap-2.5 rounded-lg border px-2.5 text-sm transition-all",
-                      active
-                        ? "border-thread/25 bg-thread-soft/75 font-semibold text-thread-ink shadow-2xs"
-                        : "border-transparent font-medium text-ink-muted hover:border-line/80 hover:bg-surface/80 hover:text-ink"
-                    )}
+                  <div
+                    key={locked.label}
+                    aria-disabled="true"
+                    className="flex h-9 items-center justify-between rounded-lg px-2.5 text-xs font-medium text-ink-muted/60"
                   >
-                    {active && (
-                      <span
-                        className="absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full bg-thread"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        "inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
-                        active
-                          ? "bg-thread text-on-thread shadow-2xs"
-                          : "bg-surface text-ink-muted group-hover:bg-paper group-hover:text-ink"
-                      )}
-                    >
-                      <Icon className="size-3.5" aria-hidden="true" />
+                    <span className="flex items-center gap-2.5">
+                      <LockedIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span>{locked.label}</span>
                     </span>
-                    <span className="truncate">{item.label}</span>
-                  </Link>
+                    <Lock className="size-3 shrink-0" aria-hidden="true" />
+                  </div>
                 );
               })}
             </div>
-          ))}
-        </nav>
+          </nav>
+        ) : (
+          <nav
+            aria-label="Dashboard navigation"
+            className="flex flex-col gap-4 pt-1"
+          >
+            {visibleGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-1">
+                <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-ink-muted/75 uppercase">
+                  {group.title}
+                </p>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    pathname === item.href ||
+                    Boolean(
+                      item.matchPrefixes?.some((prefix) =>
+                        pathname.startsWith(prefix)
+                      )
+                    );
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "group relative flex h-10 items-center gap-2.5 rounded-lg border px-2.5 text-sm transition-all",
+                        active
+                          ? "border-thread/25 bg-thread-soft/75 font-semibold text-thread-ink shadow-2xs"
+                          : "border-transparent font-medium text-ink-muted hover:border-line/80 hover:bg-surface/80 hover:text-ink"
+                      )}
+                    >
+                      {active && (
+                        <span
+                          className="absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full bg-thread"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span
+                        className={cn(
+                          "inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
+                          active
+                            ? "bg-thread text-on-thread shadow-2xs"
+                            : "bg-surface text-ink-muted group-hover:bg-paper group-hover:text-ink"
+                        )}
+                      >
+                        <Icon className="size-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        )}
       </div>
 
       <div className="flex flex-col gap-1 border-t border-line pt-3">
@@ -411,10 +468,22 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
       <main className="flex-1 p-5 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-6xl">
           <AppBreadcrumb />
-          {children}
+          {isBlocked && !isBlockedReadOnlyRoute ? (
+            <BlockedUserDashboard
+              user={{
+                name: user.name,
+                email: user.email,
+                bloodGroup,
+                district,
+              }}
+              onSignOut={handleSignOut}
+            />
+          ) : (
+            children
+          )}
         </div>
       </main>
-      <AiChatWidget />
+      {!isBlocked && <AiChatWidget />}
     </div>
   );
 }
