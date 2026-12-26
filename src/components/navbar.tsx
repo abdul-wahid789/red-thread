@@ -15,7 +15,7 @@ const publicLinks = [
   { label: "Home", href: "/" },
   { label: "Donation Requests", href: "/blood-requests" },
   { label: "Search Donors", href: "/search" },
-  { label: "How It Works", href: "/#how-it-works" },
+  // { label: "How It Works", href: "/#how-it-works" },
 ];
 
 const authLinks = [

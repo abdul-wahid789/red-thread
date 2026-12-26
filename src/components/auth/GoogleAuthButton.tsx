@@ -7,10 +7,12 @@ import { signIn } from "@/lib/auth-client";
 
 interface GoogleAuthButtonProps {
   label?: string;
+  callbackURL?: string;
 }
 
 export function GoogleAuthButton({
   label = "Continue with Google",
+  callbackURL = "/dashboard",
 }: GoogleAuthButtonProps) {
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +21,7 @@ export function GoogleAuthButton({
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL,
       });
 
       if (error) {

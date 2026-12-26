@@ -1,14 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import heroImage from "@/assets/images/hero.jpg";
 import { HeroOpenCount } from "@/components/hero-open-count";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { useSession } from "@/lib/auth-client";
 
 interface AuthShellProps {
   mode: "login" | "register";
@@ -27,6 +29,25 @@ const tabs = [
 ] as const;
 
 export function AuthShell({ mode, children }: AuthShellProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { data: session, isPending } = useSession();
+  const rawCallback = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+      ? rawCallback
+      : "/dashboard";
+
+  useEffect(() => {
+    if (!isPending && session?.user) {
+      router.replace(callbackUrl);
+    }
+  }, [isPending, session?.user, router, callbackUrl]);
+
+  if (!isPending && session?.user) {
+    return null;
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="grid min-h-screen grid-cols-1 bg-surface lg:grid-cols-[44%_56%]">

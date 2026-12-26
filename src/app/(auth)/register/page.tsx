@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
@@ -8,8 +9,10 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <AuthShell mode="register">
-      <RegisterForm />
-    </AuthShell>
+    <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+      <AuthShell mode="register">
+        <RegisterForm />
+      </AuthShell>
+    </Suspense>
   );
 }

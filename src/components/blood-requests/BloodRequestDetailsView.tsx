@@ -71,9 +71,10 @@ export function BloodRequestDetailsView({
 
   useEffect(() => {
     if (!isPending && !user) {
-      router.replace("/login");
+      const target = requestId ? `/blood-requests/${requestId}` : "/blood-requests";
+      router.replace(`/login?callbackUrl=${encodeURIComponent(target)}`);
     }
-  }, [isPending, user, router]);
+  }, [isPending, user, router, requestId]);
 
   useEffect(() => {
     if (!user || !requestId) return;

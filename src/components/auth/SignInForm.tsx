@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { notify } from "@/components/toast";
 import { signIn } from "@/lib/auth-client";
@@ -11,8 +11,16 @@ import { GoogleAuthButton } from "./GoogleAuthButton";
 const inputClass =
   "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:border-ink focus:bg-paper focus:outline-none focus:ring-2 focus:ring-ink/10";
 
+function getSafeCallbackUrl(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/dashboard";
+  }
+  return raw;
+}
+
 export function SignInForm() {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
@@ -42,8 +50,7 @@ export function SignInForm() {
       }
 
       notify.success("Welcome back to RedThread.");
-      router.push("/dashboard");
-      router.refresh();
+      window.location.assign(callbackUrl);
     } catch {
       notify.error("Unable to sign in right now. Please try again.");
     } finally {
@@ -62,7 +69,10 @@ export function SignInForm() {
         </p>
       </div>
 
-      <GoogleAuthButton label="Continue with Google" />
+      <GoogleAuthButton
+        label="Continue with Google"
+        callbackURL={callbackUrl}
+      />
 
       <div className="flex items-center gap-3 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
         <span className="h-px flex-1 bg-line" aria-hidden="true" />
@@ -152,7 +162,11 @@ export function SignInForm() {
       <p className="text-center text-xs text-ink-muted">
         New to RedThread?{" "}
         <Link
-          href="/register"
+          href={
+            callbackUrl !== "/dashboard"
+              ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`
+              : "/register"
+          }
           className="font-medium text-ink underline underline-offset-4 hover:text-thread"
         >
           Create an account

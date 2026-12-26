@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { notify } from "@/components/toast";
@@ -84,8 +84,16 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
+function getSafeCallbackUrl(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/dashboard";
+  }
+  return raw;
+}
+
 export function RegisterForm() {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -185,8 +193,7 @@ export function RegisterForm() {
       }
 
       notify.success("Donor account created. Welcome to RedThread!");
-      router.push("/dashboard");
-      router.refresh();
+      window.location.assign(callbackUrl);
     } catch {
       notify.error("Registration failed. Please try again.");
     } finally {
@@ -205,7 +212,7 @@ export function RegisterForm() {
         </p>
       </div>
 
-      <GoogleAuthButton label="Sign up with Google" />
+      <GoogleAuthButton label="Sign up with Google" callbackURL={callbackUrl} />
 
       <div className="flex items-center gap-3 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
         <span className="h-px flex-1 bg-line" aria-hidden="true" />

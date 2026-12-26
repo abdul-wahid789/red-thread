@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignInForm } from "@/components/auth/SignInForm";
@@ -8,8 +9,10 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <AuthShell mode="login">
-      <SignInForm />
-    </AuthShell>
+    <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+      <AuthShell mode="login">
+        <SignInForm />
+      </AuthShell>
+    </Suspense>
   );
 }

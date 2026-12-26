@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navbar";
@@ -10,6 +10,7 @@ import { verifyFundingSession, type FundRecord } from "@/lib/api/funding";
 import { useSession } from "@/lib/auth-client";
 
 function PaymentSuccessContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id") ?? "";
   const { data: session, isPending } = useSession();
@@ -18,6 +19,12 @@ function PaymentSuccessContent() {
   const [record, setRecord] = useState<FundRecord | null>(null);
   const [error, setError] = useState("");
   const [verifying, setVerifying] = useState(true);
+
+  useEffect(() => {
+    if (!isPending && !user) {
+      router.replace("/login");
+    }
+  }, [isPending, user, router]);
 
   useEffect(() => {
     if (isPending || !user) return;
