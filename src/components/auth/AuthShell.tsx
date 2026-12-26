@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import heroImage from "@/assets/images/hero.jpg";
+import { HeroOpenCount } from "@/components/hero-open-count";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
@@ -103,7 +104,7 @@ export function AuthShell({ mode, children }: AuthShellProps) {
                     {stat.label}
                   </p>
                   <p className="mt-1 font-mono text-lg font-semibold text-paper tabular-nums">
-                    {stat.value}
+                    {stat.label === "Open" ? <HeroOpenCount /> : stat.value}
                   </p>
                 </div>
               ))}
