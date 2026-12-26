@@ -6,6 +6,7 @@ import {
   Loader2,
   MoreVertical,
   Pencil,
+  Search,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -60,6 +61,8 @@ export default function AllUsersPage() {
   const isAdmin = role === "admin";
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<PaginatedUsers | null>(null);
   const [loading, setLoading] = useState(true);
@@ -79,10 +82,23 @@ export default function AllUsersPage() {
   const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
     if (!isAdmin) return;
     let cancelled = false;
 
-    listAllUsers({ status: statusFilter, page, limit: PAGE_LIMIT })
+    listAllUsers({
+      status: statusFilter,
+      q: debouncedSearch || undefined,
+      page,
+      limit: PAGE_LIMIT,
+    })
       .then((data) => {
         if (!cancelled) setResult(data);
       })
@@ -100,7 +116,7 @@ export default function AllUsersPage() {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, statusFilter, page]);
+  }, [isAdmin, statusFilter, debouncedSearch, page]);
 
   if (!isAdmin) {
     return (
@@ -300,9 +316,42 @@ export default function AllUsersPage() {
           })}
         </div>
 
-        <span className="font-mono text-xs text-ink-muted tabular-nums">
-          Showing {items.length} of {result?.total ?? 0}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => {
+                setLoading(true);
+                setSearchInput(e.target.value);
+              }}
+              placeholder="Search by name or email..."
+              aria-label="Search users by name or email"
+              className="h-9 w-56 rounded-lg border border-line bg-surface pr-8 pl-8 text-xs text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none sm:w-64"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLoading(true);
+                  setSearchInput("");
+                }}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <span className="font-mono text-xs text-ink-muted tabular-nums">
+            Showing {items.length} of {result?.total ?? 0}
+          </span>
+        </div>
       </div>
 
       {/* Users Table */}

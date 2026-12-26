@@ -37,12 +37,16 @@ export interface PaginatedUsers {
 
 export function listAllUsers(params: {
   status?: "active" | "blocked" | "all";
+  q?: string;
   page?: number;
   limit?: number;
 }): Promise<PaginatedUsers> {
   const search = new URLSearchParams();
   if (params.status && params.status !== "all") {
     search.set("status", params.status);
+  }
+  if (params.q?.trim()) {
+    search.set("q", params.q.trim());
   }
   if (params.page) {
     search.set("page", String(params.page));
