@@ -7,9 +7,9 @@ import { ClearProcessSection } from "@/components/sections/clear-process/ClearPr
 import { CommunityFundingSection } from "@/components/sections/community-funding/CommunityFundingSection";
 import { ContactSection } from "@/components/sections/contact/ContactSection";
 import { EligibilitySection } from "@/components/sections/eligibility/EligibilitySection";
-import { FeedbackSection } from "@/components/sections/feedback/FeedbackSection";
 import { HowItWorksSection } from "@/components/sections/how-it-works/HowItWorksSection";
 import { ReadyToJoinSection } from "@/components/sections/ready-to-join/ReadyToJoinSection";
+import { SafetyProtocolSection } from "@/components/sections/safety-protocol/SafetyProtocolSection";
 import { StatusSection } from "@/components/sections/status/StatusSection";
 import { TestimonialCarouselSection } from "@/components/sections/testimonials/TestimonialCarouselSection";
 
@@ -21,8 +21,8 @@ export default function Home() {
         <Hero />
         <StatusSection />
         <HowItWorksSection />
+        <SafetyProtocolSection />
         <ClearProcessSection />
-        {/* <FeedbackSection /> */}
         <TestimonialCarouselSection />
         <EligibilitySection />
         <CommunityFundingSection />
