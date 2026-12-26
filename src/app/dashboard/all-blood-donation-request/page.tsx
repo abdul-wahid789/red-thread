@@ -365,14 +365,37 @@ export default function AllBloodDonationRequestsPage() {
                       </td>
                       <td className="px-4 py-3.5 text-xs text-ink-muted">
                         {item.donorName ? (
-                          <div>
-                            <p className="font-medium text-ink">
-                              {item.donorName}
-                            </p>
-                            <p className="font-mono">
-                              {item.donorPhone || item.donorEmail || "Recorded by staff"}
-                            </p>
-                          </div>
+                          item.donorId || item.donorEmail ? (
+                            <Link
+                              href={`/dashboard/donors?${new URLSearchParams({
+                                ...(item.donorId ? { id: item.donorId } : {}),
+                                ...(item.donorEmail
+                                  ? { email: item.donorEmail }
+                                  : {}),
+                              }).toString()}`}
+                              className="group inline-block rounded-md p-1 -m-1 transition-colors hover:bg-surface"
+                            >
+                              <p className="font-medium text-ink group-hover:text-thread group-hover:underline">
+                                {item.donorName}
+                              </p>
+                              <p className="font-mono">
+                                {item.donorPhone ||
+                                  item.donorEmail ||
+                                  "Recorded by staff"}
+                              </p>
+                            </Link>
+                          ) : (
+                            <div>
+                              <p className="font-medium text-ink">
+                                {item.donorName}
+                              </p>
+                              <p className="font-mono">
+                                {item.donorPhone ||
+                                  item.donorEmail ||
+                                  "Recorded by staff"}
+                              </p>
+                            </div>
+                          )
                         ) : item.status === "done" ? (
                           "Completed (No donor recorded)"
                         ) : item.status === "canceled" ? (

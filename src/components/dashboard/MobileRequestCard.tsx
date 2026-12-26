@@ -92,12 +92,29 @@ export function MobileRequestCard({
         {item.donorName && (
           <div className="col-span-2">
             <p className="text-ink-muted">Assigned Donor</p>
-            <p className="mt-0.5 font-medium text-ink">
-              {item.donorName}{" "}
-              <span className="font-mono font-normal text-ink-muted">
-                ({item.donorEmail})
-              </span>
-            </p>
+            {item.donorId || item.donorEmail ? (
+              <Link
+                href={`/dashboard/donors?${new URLSearchParams({
+                  ...(item.donorId ? { id: item.donorId } : {}),
+                  ...(item.donorEmail ? { email: item.donorEmail } : {}),
+                }).toString()}`}
+                className="mt-0.5 inline-block font-medium text-ink hover:text-thread hover:underline"
+              >
+                {item.donorName}{" "}
+                <span className="font-mono font-normal text-ink-muted">
+                  ({item.donorPhone || item.donorEmail})
+                </span>
+              </Link>
+            ) : (
+              <p className="mt-0.5 font-medium text-ink">
+                {item.donorName}{" "}
+                {item.donorEmail && (
+                  <span className="font-mono font-normal text-ink-muted">
+                    ({item.donorEmail})
+                  </span>
+                )}
+              </p>
+            )}
           </div>
         )}
       </div>

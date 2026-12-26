@@ -35,6 +35,7 @@ export interface DonationRequestItem {
   donationTime: string;
   requestMessage: string;
   status: DonationStatus;
+  donorId?: string;
   donorName?: string;
   donorEmail?: string;
   donorPhone?: string;
