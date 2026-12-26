@@ -97,6 +97,12 @@ const navGroups: NavGroup[] = [
         icon: Users,
         roles: ["admin"],
       },
+      {
+        label: "Unblock Appeals",
+        href: "/dashboard/appeals",
+        icon: ShieldAlert,
+        roles: ["admin"],
+      },
     ],
   },
   {

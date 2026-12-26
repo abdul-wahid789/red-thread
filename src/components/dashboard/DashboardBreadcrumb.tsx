@@ -18,6 +18,7 @@ const segmentLabels: Record<string, string> = {
   "create-donation-request": "Create Request",
   "edit-donation-request": "Edit Request",
   "all-users": "All Users",
+  appeals: "Unblock Appeals",
   "all-blood-donation-request": "All Blood Requests",
   funding: "Funding",
   feedback: "Feedback",

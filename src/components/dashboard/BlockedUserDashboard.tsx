@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -25,7 +25,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { sendContactMessage } from "@/lib/api/contact";
+import {
+  getMyUnblockAppeal,
+  submitUnblockAppeal,
+  type UnblockAppeal,
+} from "@/lib/api/appeals";
 
 const APPEAL_REASONS = [
   "Misunderstanding / Hospital verification delay",
@@ -70,6 +74,25 @@ export function BlockedUserDashboard({
   const [confirmedAccurate, setConfirmedAccurate] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [appealSubmitted, setAppealSubmitted] = useState(false);
+  const [existingAppeal, setExistingAppeal] = useState<UnblockAppeal | null>(
+    null
+  );
+
+  useEffect(() => {
+    let active = true;
+    getMyUnblockAppeal()
+      .then((appeal) => {
+        if (!active || !appeal) return;
+        setExistingAppeal(appeal);
+        if (appeal.status === "pending") {
+          setAppealSubmitted(true);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const scrollToAppeal = () => {
     appealSectionRef.current?.scrollIntoView({
@@ -95,21 +118,12 @@ export function BlockedUserDashboard({
 
     setSubmitting(true);
     try {
-      await sendContactMessage({
-        name: user.name,
-        email: user.email,
-        subject: `[Unblock Appeal] ${reason} — ${user.name}`,
-        message: [
-          `Blocked Account: ${user.name} (${user.email})`,
-          `Blood Group: ${user.bloodGroup || "N/A"}`,
-          `District: ${user.district || "N/A"}`,
-          `Appeal Reason: ${reason}`,
-          "",
-          "Explanation & Verification Info:",
-          trimmed,
-        ].join("\n"),
+      const created = await submitUnblockAppeal({
+        reason,
+        explanation: trimmed,
       });
 
+      setExistingAppeal(created);
       setAppealSubmitted(true);
       setExplanation("");
       notify.success(
@@ -331,11 +345,20 @@ export function BlockedUserDashboard({
               <div className="mt-5 flex flex-col items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="size-4" />
-                  Appeal Sent to Trust &amp; Safety
+                  Appeal Pending Admin Review
                 </div>
                 <p className="text-xs leading-relaxed text-ink-muted">
-                  Your explanation has been delivered to the RedThread admin
-                  team. You will receive a response at{" "}
+                  Your appeal has been logged for the RedThread admin team
+                  {existingAppeal?.reason ? (
+                    <>
+                      {" "}
+                      under{" "}
+                      <strong className="text-ink">
+                        {existingAppeal.reason}
+                      </strong>
+                    </>
+                  ) : null}
+                  . You will receive an update at{" "}
                   <strong className="text-ink">{user.email}</strong>.
                 </p>
               </div>
@@ -344,6 +367,16 @@ export function BlockedUserDashboard({
                 onSubmit={handleSubmitAppeal}
                 className="mt-5 flex flex-col gap-4"
               >
+                {existingAppeal?.status === "rejected" && (
+                  <div className="rounded-lg border border-red-500/25 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300">
+                    <p className="font-semibold">Previous Appeal Rejected</p>
+                    {existingAppeal.adminNote && (
+                      <p className="mt-1 text-ink-muted">
+                        Admin note: {existingAppeal.adminNote}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-medium text-ink">
                     Reason for Appeal
