@@ -14,21 +14,25 @@ export const footerColumns: FooterColumn[] = [
   {
     title: "Platform",
     links: [
-      { label: "Offer Blood", href: "/register" },
-      { label: "Request Blood", href: "/blood-requests" },
-      { label: "Volunteer Dispatch", href: "/volunteer" },
+      { label: "Donation Requests", href: "/blood-requests" },
+      { label: "Search Donors", href: "/search" },
+      { label: "Request Blood", href: "/dashboard/create-donation-request" },
+      { label: "Funding Ledger", href: "/funding" },
     ],
   },
   {
-    title: "Safety",
+    title: "Resources",
     links: [
-      { label: "Eligibility Guide", href: "#eligibility" },
-      { label: "Audit & Privacy", href: "/admin" },
-      { label: "Hospital Partners", href: "/partners" },
+      { label: "Check Eligibility", href: "/#eligibility" },
+      { label: "How It Works", href: "/#how-it-works" },
+      { label: "Live Blood Demand", href: "/#demand" },
+      { label: "Join as a Donor", href: "/register" },
     ],
-  },
-  {
-    title: "Contact",
-    links: [{ label: "abdulwahid.contact@gmail.com", href: "mailto:abdulwahid.contact@gmail.com" }],
   },
 ];
+
+export const footerContact = {
+  email: "abdulwahid.contact@gmail.com",
+  whatsappUrl: "https://wa.me/8801849450075",
+  telegramUrl: "https://t.me/+8801849450075",
+} as const;
