@@ -46,14 +46,18 @@ export function UserAvatar({
   user: NavUser;
   size?: "sm" | "md";
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const dimensions = size === "md" ? "size-10 text-xs" : "size-7 text-[11px]";
+  const showImage = Boolean(user.image) && failedSrc !== user.image;
 
-  if (user.image) {
+  if (showImage && user.image) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={user.image}
         alt={user.name}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedSrc(user.image ?? null)}
         className={`${dimensions} shrink-0 rounded-full border border-line object-cover`}
       />
     );
