@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  MoreHorizontal,
   PlusCircle,
   ShieldAlert,
   Sparkles,
@@ -251,21 +252,42 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
         </div>
 
         {/* User info card at top (no green dot on avatar) */}
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
-          <UserAvatar user={user} size="md" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-ink">
-              {user.name}
-            </p>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-ink-muted">
-                {roleLabel}
-              </span>
-              {bloodGroup && (
-                <span className="inline-flex items-center rounded-full bg-thread px-2 py-0.5 font-mono text-[10px] font-semibold text-on-thread">
-                  Blood {bloodGroup}
-                </span>
+        <div className="rounded-2xl border border-line bg-paper p-3.5 shadow-2xs">
+          <div className="flex items-start gap-3">
+            <UserAvatar user={user} size="md" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-1.5">
+                <p className="truncate text-[15px] leading-tight font-semibold text-ink">
+                  {user.name}
+                </p>
+                {!isBlocked && (
+                  <Link
+                    href="/dashboard/profile"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label="Account profile settings"
+                    title="Profile settings"
+                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+                  >
+                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+              {user.email && (
+                <p className="mt-0.5 text-[11.5px] leading-snug break-all text-ink-muted">
+                  {user.email}
+                </p>
               )}
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink-muted">
+                  {roleLabel}
+                </span>
+                {bloodGroup && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-thread px-2.5 py-0.5 font-mono text-[11px] font-semibold text-on-thread">
+                    <Droplet className="size-2.5" aria-hidden="true" />
+                    Blood {bloodGroup}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -362,27 +384,27 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
                       onClick={() => setMobileOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group relative flex h-10 items-center gap-2.5 rounded-lg border px-2.5 text-sm transition-all",
+                        "group relative flex h-11 items-center gap-3 rounded-xl border px-2.5 text-sm transition-all",
                         active
-                          ? "border-thread/25 bg-thread-soft/75 font-semibold text-thread-ink shadow-2xs"
-                          : "border-transparent font-medium text-ink-muted hover:border-line/80 hover:bg-surface/80 hover:text-ink"
+                          ? "border-line/80 bg-surface font-semibold text-thread-ink shadow-2xs"
+                          : "border-transparent font-medium text-ink-muted hover:border-line/70 hover:bg-surface/70 hover:text-ink"
                       )}
                     >
                       {active && (
                         <span
-                          className="absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full bg-thread"
+                          className="absolute top-2.5 bottom-2.5 left-0 w-1 rounded-r-full bg-thread"
                           aria-hidden="true"
                         />
                       )}
                       <span
                         className={cn(
-                          "inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
+                          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
                           active
                             ? "bg-thread text-on-thread shadow-2xs"
                             : "bg-surface text-ink-muted group-hover:bg-paper group-hover:text-ink"
                         )}
                       >
-                        <Icon className="size-3.5" aria-hidden="true" />
+                        <Icon className="size-4" aria-hidden="true" />
                       </span>
                       <span className="truncate">{item.label}</span>
                     </Link>
@@ -457,7 +479,7 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="h-full w-68 border-r border-line bg-paper"
+            className="h-full w-76 border-r border-line bg-paper"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}
@@ -466,7 +488,7 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 border-r border-line bg-paper lg:block">
+      <aside className="sticky top-0 hidden h-screen w-[296px] shrink-0 border-r border-line bg-paper lg:block">
         {sidebarContent}
       </aside>
 
