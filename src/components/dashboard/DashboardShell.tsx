@@ -165,7 +165,7 @@ function DashboardShellInner({ children }: { children: ReactNode }) {
   const handleSignOut = async () => {
     await signOut();
     notify.success("Signed out of RedThread.");
-    router.push("/");
+    router.replace("/login");
     router.refresh();
   };
 

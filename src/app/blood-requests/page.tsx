@@ -1,3 +1,7 @@
+/*
+  Card hover animation adapted from Uiverse.io by thxhtrxn - https://uiverse.io/thxhtrxn/warm-baboon-50
+  MIT License, Copyright (c) thxhtrxn
+*/
 "use client";
 
 import { useEffect, useState } from "react";
@@ -267,58 +271,60 @@ export default function PublicBloodRequestsPage() {
                       delay: idx * 0.03,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-paper p-5 transition-colors hover:border-ink/30"
+                    className="h-full"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-mono text-[11px] font-medium text-ink-muted uppercase">
-                          REQ-{item._id.slice(-4).toUpperCase()}
-                        </p>
-                        <h2 className="mt-1 truncate text-base font-semibold text-ink">
-                          {item.recipientName}
-                        </h2>
+                    <div className="flex h-full flex-col justify-between gap-4 rounded-xl border-[1.58px] border-line bg-paper p-5 shadow-md transition-all duration-300 hover:[transform:translateY(-.335rem)] hover:border-thread/45 hover:shadow-xl">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[11px] font-medium text-ink-muted uppercase">
+                            REQ-{item._id.slice(-4).toUpperCase()}
+                          </p>
+                          <h2 className="mt-1 truncate text-base font-semibold text-ink">
+                            {item.recipientName}
+                          </h2>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className="shrink-0 border-thread/30 bg-thread-soft px-2.5 py-1 font-mono text-xs font-semibold text-thread-ink"
+                        >
+                          {item.bloodGroup}
+                        </Badge>
                       </div>
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 border-thread/30 bg-thread-soft px-2.5 py-1 font-mono text-xs font-semibold text-thread-ink"
-                      >
-                        {item.bloodGroup}
-                      </Badge>
-                    </div>
 
-                    <div className="flex flex-col gap-2 text-xs text-ink-muted">
-                      <p className="flex items-center gap-2">
-                        <MapPin
-                          className="size-3.5 shrink-0 text-thread"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">
-                          {item.recipientDistrict}, {item.recipientUpazila}
+                      <div className="flex flex-col gap-2 text-xs text-ink-muted">
+                        <p className="flex items-center gap-2">
+                          <MapPin
+                            className="size-3.5 shrink-0 text-thread"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">
+                            {item.recipientDistrict}, {item.recipientUpazila}
+                          </span>
+                        </p>
+                        <p className="flex items-center gap-2 font-mono tabular-nums">
+                          <Calendar
+                            className="size-3.5 shrink-0 text-ink-muted"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {item.donationDate} · {item.donationTime}
+                          </span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+                        <span className="inline-flex rounded-[4px] border border-on-warning-container/20 bg-warning-container px-2.5 py-0.5 text-xs font-medium text-on-warning-container">
+                          {item.status}
                         </span>
-                      </p>
-                      <p className="flex items-center gap-2 font-mono tabular-nums">
-                        <Calendar
-                          className="size-3.5 shrink-0 text-ink-muted"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {item.donationDate} · {item.donationTime}
-                        </span>
-                      </p>
-                    </div>
 
-                    <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-                      <span className="inline-flex rounded-[4px] border border-on-warning-container/20 bg-warning-container px-2.5 py-0.5 text-xs font-medium text-on-warning-container">
-                        {item.status}
-                      </span>
-
-                      <Link
-                        href={`/blood-requests/${item._id}`}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-3.5 text-xs font-medium text-paper transition-opacity hover:opacity-90"
-                      >
-                        View Details
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </Link>
+                        <Link
+                          href={`/blood-requests/${item._id}`}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-3.5 text-xs font-medium text-paper transition-opacity hover:opacity-90"
+                        >
+                          View Details
+                          <ArrowRight className="size-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
                   </motion.article>
                 ))}
