@@ -11,6 +11,7 @@ import { FeedbackSection } from "@/components/sections/feedback/FeedbackSection"
 import { HowItWorksSection } from "@/components/sections/how-it-works/HowItWorksSection";
 import { ReadyToJoinSection } from "@/components/sections/ready-to-join/ReadyToJoinSection";
 import { StatusSection } from "@/components/sections/status/StatusSection";
+import { TestimonialCarouselSection } from "@/components/sections/testimonials/TestimonialCarouselSection";
 
 export default function Home() {
   return (
@@ -21,7 +22,8 @@ export default function Home() {
         <StatusSection />
         <HowItWorksSection />
         <ClearProcessSection />
-        <FeedbackSection />
+        {/* <FeedbackSection /> */}
+        <TestimonialCarouselSection />
         <EligibilitySection />
         <CommunityFundingSection />
         <ContactSection />

@@ -47,7 +47,7 @@ export function Hero() {
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-6 px-5 pt-14 pb-14 text-center sm:px-6 lg:px-8 lg:pt-20">
         {/* Brand thread motif */}
         <div className="flex items-center justify-center" aria-hidden="true">
-          <svg width="112" height="16" viewBox="0 0 112 16" fill="none">
+          {/* <svg width="112" height="16" viewBox="0 0 112 16" fill="none">
             <circle cx="8" cy="8" r="4" fill="#F8FAFC" />
             <path
               d="M12 8H100"
@@ -62,12 +62,12 @@ export function Hero() {
               stroke="#F8FAFC"
               strokeWidth="1.75"
             />
-          </svg>
+          </svg> */}
         </div>
 
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-balance text-xs leading-[1.4] font-medium tracking-wider text-slate-200 uppercase backdrop-blur-xs">
+        {/* <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-balance text-xs leading-[1.4] font-medium tracking-wider text-slate-200 uppercase backdrop-blur-xs">
           REDTHREAD · CONNECTED BY KINDNESS. BOUND BY LIFE.
-        </p>
+        </p> */}
 
         <h1 className="max-w-3xl text-balance text-[28px] leading-[34px] font-semibold tracking-[-0.025em] text-white lg:text-[40px] lg:leading-[44px] lg:tracking-[-0.03em]">
           Every drop accounted for. Every match dispatched on time.

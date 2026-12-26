@@ -208,9 +208,25 @@
     transform: translateX(110%) skewX(-18deg);
   }
 
+  /* From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/tidy-termite-70
+   * MIT License, Copyright (c) gharsh11032000 (Harsh Gupta)
+   * Adapted to RedThread tokens without View More button */
+  .uiverse-tidy-card {
+    position: relative;
+    border-radius: 24px;
+    transition: all 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .uiverse-tidy-card:hover {
+    box-shadow: 8px 8px var(--thread);
+    border-color: var(--thread);
+    transform: translate(-8px, -8px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .uiverse-card,
     .uiverse-card:hover,
+    .uiverse-tidy-card,
+    .uiverse-tidy-card:hover,
     .uiverse-btn-shine::after {
       transition: none;
       transform: none;
